@@ -14,6 +14,16 @@ Everything you need to control Lioren's character rig in Unity without Blender.
 | [CHARACTER_RIG_CONTROL_GUIDE.md](./CHARACTER_RIG_CONTROL_GUIDE.md) | Complete API and detailed examples | 20 min |
 | [CHARACTER_CONTROL_SYSTEM_SUMMARY.md](./CHARACTER_CONTROL_SYSTEM_SUMMARY.md) | Deep reference guide | 10 min |
 
+### Lioren Character Animation Suite 🎬
+Master animator for gameplay and cinematics with expression presets.
+
+| Document | Purpose | Read Time |
+|----------|---------|-----------|
+| [LIOREN_CHARACTER_ANIMATOR.md](./LIOREN_CHARACTER_ANIMATOR.md) | Complete animation suite guide - **MASTER CONTROLLER** | 15 min |
+| [LIOREN_ANIMATOR_CHEATSHEET.md](./LIOREN_ANIMATOR_CHEATSHEET.md) | Quick reference with code snippets | 5 min |
+| [LIOREN_RIG_SETUP.md](./LIOREN_RIG_SETUP.md) | Specific setup for Lioren's sophisticated rig | 10 min |
+| [INPUT_ACTIONS_SETUP.md](./INPUT_ACTIONS_SETUP.md) | Configure New Input System for keyboard control | 5 min |
+
 ### Gameplay Systems 🎮
 Game design and implementation documentation.
 
@@ -25,22 +35,31 @@ Game design and implementation documentation.
 
 ## 🚀 Quick Start (Choose Your Path)
 
-### Path 1: "Just Make It Work" (5 minutes)
+### Path 1: "Just Make Animations Work" (10 minutes) ⭐ NEW
+1. Read: [LIOREN_CHARACTER_ANIMATOR.md](./LIOREN_CHARACTER_ANIMATOR.md) - Master animator overview
+2. Read: [INPUT_ACTIONS_SETUP.md](./INPUT_ACTIONS_SETUP.md) - Setup keyboard controls
+3. Add `LiorenCharacterAnimator` to Player_Lioren
+4. Test with keyboard: I=Idle, W=Walk, S=Sit, C=Codex, etc.
+5. Done! You have full animation suite ready
+
+### Path 2: "Just Make It Work" (5 minutes)
 1. Read: [CHARACTER_CONTROL_QUICKSTART.md](./CHARACTER_CONTROL_QUICKSTART.md)
 2. Add components to Player_Lioren
 3. Done! Lioren is now looking at things and you can adjust poses
 
-### Path 2: "Show Me Everything" (30 minutes)
+### Path 3: "Show Me Everything" (45 minutes)
 1. Read: [CHARACTER_RIG_CONTROL_SYSTEM.md](./CHARACTER_RIG_CONTROL_SYSTEM.md) - System overview
 2. Read: [CHARACTER_RIG_CONTROL_GUIDE.md](./CHARACTER_RIG_CONTROL_GUIDE.md) - Detailed guide
-3. Run the demo example (CharacterControlDemo.cs)
-4. Try all the keyboard shortcuts
+3. Read: [LIOREN_CHARACTER_ANIMATOR.md](./LIOREN_CHARACTER_ANIMATOR.md) - Animation suite
+4. Run the demo example (CharacterControlDemo.cs)
+5. Try all the keyboard shortcuts
 
-### Path 3: "I'm a Developer" (Deep Dive)
+### Path 4: "I'm a Developer" (Deep Dive)
 1. Read: [CHARACTER_CONTROL_SYSTEM_SUMMARY.md](./CHARACTER_CONTROL_SYSTEM_SUMMARY.md)
 2. Study the script files in `Assets/Scripts/`
 3. Run CharacterControlDemo.cs to understand the API
-4. Build your own systems on top
+4. Review LiorenCharacterAnimator.cs for master controller pattern
+5. Build your own systems on top
 
 ---
 
@@ -59,6 +78,7 @@ Velinor-Unity/Assets/Scripts/
 │   └── AnimationSequencer.cs              ← Record custom animations
 │
 ├── Examples/
+│   ├── LiorenCharacterAnimator.cs         ← MASTER CONTROLLER (use this!)
 │   └── CharacterControlDemo.cs            ← Working example (try this first!)
 │
 └── Editor/
@@ -69,6 +89,7 @@ Velinor-Unity/Assets/Scripts/
 
 | Script | Add To | Does What | Use When |
 |--------|--------|-----------|----------|
+| **LiorenCharacterAnimator** | Player_Lioren | Master animator with preset animations for gameplay/cinematics | You want quick access to all animation features |
 | **CharacterHeadEyeController** | Player_Lioren | Makes character look at things and blink | You want realistic eye contact |
 | **CharacterBoneController** | Player_Lioren | Provides bone rotation sliders | You want to adjust poses in Inspector |
 | **AnimationSequencer** | Player_Lioren | Records animations by sequencing poses | You want to create animations in Unity |
@@ -77,6 +98,15 @@ Velinor-Unity/Assets/Scripts/
 ---
 
 ## 💡 Common Tasks
+
+### "Make Lioren play different animations easily"
+See: [LIOREN_CHARACTER_ANIMATOR.md](./LIOREN_CHARACTER_ANIMATOR.md) - Gameplay Animations Section
+
+### "Create cinematics with Lioren talking to NPCs"
+See: [LIOREN_CHARACTER_ANIMATOR.md](./LIOREN_CHARACTER_ANIMATOR.md) - Cinematic Animations Section
+
+### "Quick reference for all animation methods"
+See: [LIOREN_ANIMATOR_CHEATSHEET.md](./LIOREN_ANIMATOR_CHEATSHEET.md) - Code snippets and patterns
 
 ### "Make Lioren look at the camera"
 See: [CHARACTER_CONTROL_QUICKSTART.md](./CHARACTER_CONTROL_QUICKSTART.md) - **Head & Eyes Section**
@@ -88,7 +118,7 @@ See: [CHARACTER_CONTROL_QUICKSTART.md](./CHARACTER_CONTROL_QUICKSTART.md) - **Ad
 See: [CHARACTER_RIG_CONTROL_GUIDE.md](./CHARACTER_RIG_CONTROL_GUIDE.md) - **Part 3: Animation Sequencer**
 
 ### "Make character smile"
-See: CharacterControlDemo.cs - `ApplySmilePose()` method
+See: [LIOREN_CHARACTER_ANIMATOR.md](./LIOREN_CHARACTER_ANIMATOR.md) - **Expression System Section**
 
 ### "Integrate with dialogue system"
 See: [CHARACTER_RIG_CONTROL_GUIDE.md](./CHARACTER_RIG_CONTROL_GUIDE.md) - **Integration with Dialogue Section**
