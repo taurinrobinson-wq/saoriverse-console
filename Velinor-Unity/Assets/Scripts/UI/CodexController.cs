@@ -5,10 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.IO;
 using Velinor.Core;
-
-#if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
-#endif
 
 /// <summary>
 /// Handles ONLY Codex UI (Glyph system)
@@ -22,6 +19,9 @@ using UnityEngine.InputSystem;
 /// </summary>
 public class CodexController : MonoBehaviour
 {
+    [Header("Input")]
+    [SerializeField] private InputActionAsset inputActionAsset;
+
     [Header("Codex Panel")]
     public CanvasGroup codexPanel;
     public Transform viewport;
@@ -67,13 +67,29 @@ public class CodexController : MonoBehaviour
     private bool isCodexOpen = false;  // Explicit state to track open/closed status
     private bool triglyphPanelMissingWarningLogged = false;  // Prevent spam logging
 
-#if ENABLE_INPUT_SYSTEM
-    private InputAction _toggleCodexAction;
+    private InputActionMap playerActionMap;
+    private InputAction toggleCodexAction;
 
     private void OnEnable()
     {
-        _toggleCodexAction = new InputAction("ToggleCodex", binding: "<Keyboard>/c");
-        _toggleCodexAction.Enable();
+        // Setup input from VelinorInputActions
+        if (inputActionAsset != null)
+        {
+            playerActionMap = inputActionAsset.FindActionMap("Player");
+            if (playerActionMap != null)
+            {
+                toggleCodexAction = playerActionMap.FindAction("ToggleCodex");
+                if (toggleCodexAction != null)
+                {
+                    toggleCodexAction.performed += ctx => OnToggleCodexPerformed();
+                    playerActionMap.Enable();
+                }
+            }
+        }
+        else
+        {
+            Debug.LogWarning("[Codex] InputActionAsset not assigned. Codex toggle will not work.", this);
+        }
 
         // Get or create AudioSource for sound effects
         if (audioSource == null)
@@ -96,9 +112,29 @@ public class CodexController : MonoBehaviour
 
     private void OnDisable()
     {
-        _toggleCodexAction?.Disable();
+        // Unsubscribe from input
+        if (toggleCodexAction != null)
+        {
+            toggleCodexAction.performed -= ctx => OnToggleCodexPerformed();
+        }
+        if (playerActionMap != null)
+        {
+            playerActionMap.Disable();
+        }
     }
-#endif
+
+    private void OnToggleCodexPerformed()
+    {
+        if (playerHasCodex || !requiresCodexDevice)
+        {
+            Debug.Log("[Codex] C key pressed via InputAction - toggling codex");
+            ToggleCodex();
+        }
+        else
+        {
+            Debug.Log("[Codex] Player does not have codex device yet");
+        }
+    }
 
     private Canvas _cachedCanvas;
     private TriglyphPuzzleController _triglyphController; // ← Cache to avoid FindAnyObjectByType every frame
@@ -355,44 +391,6 @@ public class CodexController : MonoBehaviour
         {
             _cachedCanvas.enabled = true;
             Debug.LogWarning("[Codex] Canvas component was disabled - re-enabling it!");
-        }
-
-        bool cPressed = false;
-
-#if ENABLE_INPUT_SYSTEM
-        if (_toggleCodexAction != null && _toggleCodexAction.WasPressedThisFrame())
-        {
-            cPressed = true;
-            Debug.Log("[Codex] C key detected via InputAction");
-        }
-
-        var keyboard = Keyboard.current;
-        if (keyboard != null && keyboard.cKey.wasPressedThisFrame)
-        {
-            cPressed = true;
-            Debug.Log("[Codex] C key detected via Keyboard.current");
-        }
-#else
-        // FALLBACK: Check for C key using legacy input
-        if (Input.GetKeyDown(KeyCode.C))
-        {
-            cPressed = true;
-            Debug.Log("[Codex] C key detected via Input.GetKeyDown (legacy)");
-        }
-#endif
-
-        if (cPressed)
-        {
-            Debug.Log($"[Codex] C key pressed! playerHasCodex={playerHasCodex}, requiresCodexDevice={requiresCodexDevice}");
-            if (playerHasCodex || !requiresCodexDevice)
-            {
-                Debug.Log("[Codex] Conditions met - calling ToggleCodex()");
-                ToggleCodex();
-            }
-            else
-            {
-                Debug.Log("[Codex] Player does not have codex device yet");
-            }
         }
 
         // Arrow key navigation disabled - only button clicks allowed

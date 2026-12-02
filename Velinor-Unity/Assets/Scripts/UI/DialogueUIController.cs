@@ -3,10 +3,7 @@ using UnityEngine.UI;
 using TMPro;
 using System.Collections.Generic;
 using Velinor.Core;
-
-#if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
-#endif
 
 /// <summary>
 /// Handles ONLY NPC Dialogue UI
@@ -15,6 +12,9 @@ using UnityEngine.InputSystem;
 /// </summary>
 public class DialogueUIController : MonoBehaviour
 {
+    [Header("Input")]
+    [SerializeField] private InputActionAsset inputActionAsset;
+
     [Header("Dialogue Panel")]
     public CanvasGroup dialoguePanel;
     public TextMeshProUGUI dialogueText;
@@ -38,30 +38,77 @@ public class DialogueUIController : MonoBehaviour
 
     private const float MINIMUM_DISPLAY_DURATION = 0.5f;  // Minimum time before continue button can appear
 
-#if ENABLE_INPUT_SYSTEM
-    private InputAction _interactAction;
-    private InputAction _continueAction;
-    private InputAction _clickAction;
+    private InputActionMap playerActionMap;
+    private InputAction continueAction;
+    private InputAction clickAction;
 
     private void OnEnable()
     {
-        _interactAction = new InputAction("Interact", binding: "<Keyboard>/g");
-        _interactAction.Enable();
-        
-        _continueAction = new InputAction("Continue", binding: "<Keyboard>/space");
-        _continueAction.Enable();
-        
-        _clickAction = new InputAction("Click", binding: "<Mouse>/leftButton");
-        _clickAction.Enable();
+        // Setup input from VelinorInputActions
+        if (inputActionAsset != null)
+        {
+            playerActionMap = inputActionAsset.FindActionMap("Player");
+            if (playerActionMap != null)
+            {
+                continueAction = playerActionMap.FindAction("Continue");
+                clickAction = playerActionMap.FindAction("Click");
+                
+                if (continueAction != null)
+                {
+                    continueAction.performed += ctx => OnContinuePerformed();
+                }
+                if (clickAction != null)
+                {
+                    clickAction.performed += ctx => OnClickPerformed();
+                }
+                playerActionMap.Enable();
+            }
+        }
+        else
+        {
+            Debug.LogWarning("[UI] InputActionAsset not assigned. Dialogue continue will not work.", this);
+        }
     }
 
     private void OnDisable()
     {
-        _interactAction?.Disable();
-        _continueAction?.Disable();
-        _clickAction?.Disable();
+        // Unsubscribe from input
+        if (continueAction != null)
+        {
+            continueAction.performed -= ctx => OnContinuePerformed();
+        }
+        if (clickAction != null)
+        {
+            clickAction.performed -= ctx => OnClickPerformed();
+        }
+        if (playerActionMap != null)
+        {
+            playerActionMap.Disable();
+        }
     }
-#endif
+
+    private void OnContinuePerformed()
+    {
+        if (waitingForPlayerContinue)
+        {
+            Debug.Log("[UI] Continue input detected via InputAction");
+            OnPlayerContinue();
+        }
+    }
+
+    private void OnClickPerformed()
+    {
+        if (waitingForPlayerContinue && IsCodexActive())
+        {
+            // Allow click through to codex if it's active
+            return;
+        }
+        if (waitingForPlayerContinue)
+        {
+            Debug.Log("[UI] Click input detected via InputAction");
+            OnPlayerContinue();
+        }
+    }
 
     /// <summary>
     /// Check if CodexController has active glyphs that need clicking
@@ -177,44 +224,7 @@ public class DialogueUIController : MonoBehaviour
             Debug.LogWarning("[UI] Canvas component was disabled - re-enabling it!");
         }
 
-        // Handle continue input (Space key or left mouse click)
-        if (waitingForPlayerContinue)
-        {
-#if ENABLE_INPUT_SYSTEM
-            bool spacePressedThisFrame = _continueAction?.WasPressedThisFrame() ?? false;
-            bool clickPressedThisFrame = _clickAction?.WasPressedThisFrame() ?? false;
-#else
-            bool spacePressedThisFrame = Input.GetKeyDown(KeyCode.Space);
-            bool clickPressedThisFrame = Input.GetMouseButtonDown(0);
-#endif
-            
-            if (spacePressedThisFrame || clickPressedThisFrame)
-            {
-                Debug.Log("[UI] Continue input detected");
-                OnPlayerContinue();
-            }
-        }
-
-        // E key handling is now done by PlayerController2D5.HandleInteraction()
-        // This was a duplicate handler - removed to avoid conflicts
-
-        // Keep this section commented for reference:
-        // #if ENABLE_INPUT_SYSTEM
-        // if (_interactAction != null && _interactAction.WasPressedThisFrame())
-        //     ePressed = true;
-        // var keyboard = Keyboard.current;
-        // if (keyboard != null && keyboard.eKey.wasPressedThisFrame)
-        //     ePressed = true;
-        // #endif
-
-        // if (ePressed)
-        //     TryInteract();
-    }
-
-    private void TryInteract()
-    {
-        Debug.Log("[UI] E Pressed - This is now handled by PlayerController2D5.HandleInteraction()");
-        // E key interaction is handled by PlayerController2D5 which calls Interact() on IInteractable objects
+        // Input is now handled via OnContinuePerformed() and OnClickPerformed() callbacks
     }
 
     /// <summary>

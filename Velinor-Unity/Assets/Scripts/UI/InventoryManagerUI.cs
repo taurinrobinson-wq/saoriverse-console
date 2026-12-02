@@ -12,6 +12,9 @@ namespace Velinor.UI
 {
     public class InventoryManagerUI : MonoBehaviour
     {
+        [Header("Input")]
+        [SerializeField] private InputActionAsset inputActionAsset;
+
         [Header("Tabs")]
         [SerializeField] private Button materialsTabButton;
         [SerializeField] private Button toolsTabButton;
@@ -41,7 +44,7 @@ namespace Velinor.UI
         [Header("Visual Settings")]
         [SerializeField] private Color buttonActiveColor = new Color(0f, 0.9f, 0f, 1f); // Bright Green
         [SerializeField] private Color buttonInactiveColor = new Color(0.2f, 0.2f, 0.2f, 0.8f); // Dark Gray
-[SerializeField] private Color tabActiveColor = new Color(0.5f, 0.5f, 0.7f, 1f);
+        [SerializeField] private Color tabActiveColor = new Color(0.5f, 0.5f, 0.7f, 1f);
         [SerializeField] private Color tabInactiveColor = new Color(0.2f, 0.2f, 0.2f, 1f);
 
         [Header("Database")]
@@ -50,8 +53,9 @@ namespace Velinor.UI
 
         private InventoryService inventory;
         private CanvasGroup mainCanvasGroup;
-private bool isInventoryOpen = false;
-        private InputAction toggleAction;
+        private bool isInventoryOpen = false;
+        private InputActionMap playerActionMap;
+        private InputAction toggleInventoryAction;
 
         private List<InventoryItemEntryUI> materialEntries = new();
         private List<InventoryItemEntryUI> schematicEntries = new();
@@ -63,18 +67,15 @@ private bool isInventoryOpen = false;
         private string selectedToolOrItemId;
         private Velinor.Interactions.ToolSystem toolSystem;
         private bool isMaterialsTab = true;
+        private InventoryUIBootstrap bootstrap;
+        private CurrencySystem currency;
+        private bool attemptedTestPopulation;
 
         private void Awake()
         {
             mainCanvasGroup = GetComponent<CanvasGroup>();
             bootstrap = GetComponentInParent<InventoryUIBootstrap>();
-            toggleAction = new UnityEngine.InputSystem.InputAction("ToggleInventory", binding: "<Keyboard>/i");
-            toggleAction.performed += OnTogglePerformed;
         }
-
-        private InventoryUIBootstrap bootstrap;
-        private CurrencySystem currency;
-        private bool attemptedTestPopulation;
 
         private void OnEnable()
         {
@@ -117,7 +118,26 @@ private bool isInventoryOpen = false;
                 currency.OnBitsChanged += UpdateBitsDisplay;
                 UpdateBitsDisplay(currency.CurrentBits);
             }
-            toggleAction.Enable();
+
+            // Setup input from VelinorInputActions
+            if (inputActionAsset != null)
+            {
+                playerActionMap = inputActionAsset.FindActionMap("Player");
+                if (playerActionMap != null)
+                {
+                    toggleInventoryAction = playerActionMap.FindAction("ToggleInventory");
+                    if (toggleInventoryAction != null)
+                    {
+                        toggleInventoryAction.performed += OnTogglePerformed;
+                        playerActionMap.Enable();
+                    }
+                }
+            }
+            else
+            {
+                Debug.LogWarning("[InventoryManagerUI] InputActionAsset not assigned. Inventory toggle will not work.", this);
+            }
+
             CloseInventory();
             SwitchTab(true);
         }
@@ -181,15 +201,23 @@ private bool isInventoryOpen = false;
             if (materialsTabButton != null) materialsTabButton.onClick.RemoveListener(OnMaterialsTabClicked);
             if (toolsTabButton != null) toolsTabButton.onClick.RemoveListener(OnToolsTabClicked);
             if (actionButton != null) actionButton.onClick.RemoveListener(OnActionClicked);
-            if (toggleAction != null) toggleAction.Disable();
+
+            // Unsubscribe from input
+            if (toggleInventoryAction != null)
+            {
+                toggleInventoryAction.performed -= OnTogglePerformed;
+            }
+            if (playerActionMap != null)
+            {
+                playerActionMap.Disable();
+            }
         }
 
         private void OnDestroy()
         {
-            if (toggleAction != null)
+            if (toggleInventoryAction != null)
             {
-                toggleAction.performed -= OnTogglePerformed;
-                toggleAction.Dispose();
+                toggleInventoryAction.performed -= OnTogglePerformed;
             }
         }
 
