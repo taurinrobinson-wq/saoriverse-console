@@ -37,8 +37,6 @@ namespace Velinor.Utils
         [SerializeField]
         private bool applyRotations = true;
         [SerializeField]
-        private float smoothing = 0.1f; // For smooth transitions between poses
-        [SerializeField]
         private bool debugMode = false;
 
         private Dictionary<Transform, Quaternion> initialRotations = new Dictionary<Transform, Quaternion>();

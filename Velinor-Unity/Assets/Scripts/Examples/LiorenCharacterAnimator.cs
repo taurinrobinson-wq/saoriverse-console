@@ -116,15 +116,33 @@ public class LiorenCharacterAnimator : MonoBehaviour
             actionMap = inputActionAsset.FindActionMap("Character");
             if (actionMap != null)
             {
-                actionMap.FindAction("PlayIdleAnimation")?.performed += OnPlayIdle;
-                actionMap.FindAction("PlayWalkAnimation")?.performed += OnPlayWalk;
-                actionMap.FindAction("PlaySitAnimation")?.performed += OnPlaySit;
-                actionMap.FindAction("PlayCodexAnimation")?.performed += OnPlayCodex;
-                actionMap.FindAction("PlayDismantleAnimation")?.performed += OnPlayDismantle;
-                actionMap.FindAction("PlayPickupAnimation")?.performed += OnPlayPickup;
-                actionMap.FindAction("PlayTalkAnimation")?.performed += OnPlayTalkToNPC;
-                actionMap.FindAction("ToggleCinematicMode")?.performed += OnToggleCinematicMode;
-                actionMap.FindAction("ApplyExpression")?.performed += OnApplyExpression;
+                var idleAction = actionMap.FindAction("PlayIdleAnimation");
+                if (idleAction != null) idleAction.performed += OnPlayIdle;
+                
+                var walkAction = actionMap.FindAction("PlayWalkAnimation");
+                if (walkAction != null) walkAction.performed += OnPlayWalk;
+                
+                var sitAction = actionMap.FindAction("PlaySitAnimation");
+                if (sitAction != null) sitAction.performed += OnPlaySit;
+                
+                var codexAction = actionMap.FindAction("PlayCodexAnimation");
+                if (codexAction != null) codexAction.performed += OnPlayCodex;
+                
+                var dismantleAction = actionMap.FindAction("PlayDismantleAnimation");
+                if (dismantleAction != null) dismantleAction.performed += OnPlayDismantle;
+                
+                var pickupAction = actionMap.FindAction("PlayPickupAnimation");
+                if (pickupAction != null) pickupAction.performed += OnPlayPickup;
+                
+                var talkAction = actionMap.FindAction("PlayTalkAnimation");
+                if (talkAction != null) talkAction.performed += OnPlayTalkToNPC;
+                
+                var cinematicAction = actionMap.FindAction("ToggleCinematicMode");
+                if (cinematicAction != null) cinematicAction.performed += OnToggleCinematicMode;
+                
+                var expressionAction = actionMap.FindAction("ApplyExpression");
+                if (expressionAction != null) expressionAction.performed += OnApplyExpression;
+                
                 actionMap.Enable();
             }
         }
@@ -138,15 +156,33 @@ public class LiorenCharacterAnimator : MonoBehaviour
     {
         if (actionMap != null)
         {
-            actionMap.FindAction("PlayIdleAnimation")?.performed -= OnPlayIdle;
-            actionMap.FindAction("PlayWalkAnimation")?.performed -= OnPlayWalk;
-            actionMap.FindAction("PlaySitAnimation")?.performed -= OnPlaySit;
-            actionMap.FindAction("PlayCodexAnimation")?.performed -= OnPlayCodex;
-            actionMap.FindAction("PlayDismantleAnimation")?.performed -= OnPlayDismantle;
-            actionMap.FindAction("PlayPickupAnimation")?.performed -= OnPlayPickup;
-            actionMap.FindAction("PlayTalkAnimation")?.performed -= OnPlayTalkToNPC;
-            actionMap.FindAction("ToggleCinematicMode")?.performed -= OnToggleCinematicMode;
-            actionMap.FindAction("ApplyExpression")?.performed -= OnApplyExpression;
+            var idleAction = actionMap.FindAction("PlayIdleAnimation");
+            if (idleAction != null) idleAction.performed -= OnPlayIdle;
+            
+            var walkAction = actionMap.FindAction("PlayWalkAnimation");
+            if (walkAction != null) walkAction.performed -= OnPlayWalk;
+            
+            var sitAction = actionMap.FindAction("PlaySitAnimation");
+            if (sitAction != null) sitAction.performed -= OnPlaySit;
+            
+            var codexAction = actionMap.FindAction("PlayCodexAnimation");
+            if (codexAction != null) codexAction.performed -= OnPlayCodex;
+            
+            var dismantleAction = actionMap.FindAction("PlayDismantleAnimation");
+            if (dismantleAction != null) dismantleAction.performed -= OnPlayDismantle;
+            
+            var pickupAction = actionMap.FindAction("PlayPickupAnimation");
+            if (pickupAction != null) pickupAction.performed -= OnPlayPickup;
+            
+            var talkAction = actionMap.FindAction("PlayTalkAnimation");
+            if (talkAction != null) talkAction.performed -= OnPlayTalkToNPC;
+            
+            var cinematicAction = actionMap.FindAction("ToggleCinematicMode");
+            if (cinematicAction != null) cinematicAction.performed -= OnToggleCinematicMode;
+            
+            var expressionAction = actionMap.FindAction("ApplyExpression");
+            if (expressionAction != null) expressionAction.performed -= OnApplyExpression;
+            
             actionMap.Disable();
         }
     }
@@ -440,7 +476,7 @@ public class LiorenCharacterAnimator : MonoBehaviour
 
         if (sequencer != null)
         {
-            sequencer.StartRecording();
+            sequencer.StartRecording(sequenceName);
             Debug.Log($"⏺️ Recording sequence: {sequenceName}");
         }
     }
@@ -451,7 +487,6 @@ public class LiorenCharacterAnimator : MonoBehaviour
         if (sequencer != null)
         {
             sequencer.StopRecording();
-            sequencer.SaveSequence(sequenceName);
             Debug.Log($"✅ Saved sequence: {sequenceName}");
         }
     }
