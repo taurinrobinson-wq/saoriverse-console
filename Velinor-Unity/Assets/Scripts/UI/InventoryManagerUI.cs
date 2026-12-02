@@ -60,7 +60,6 @@ private bool isInventoryOpen = false;
         
         private HashSet<string> selectedMaterialIds = new();
         private SchematicDefinition selectedSchematic;
-        private InventoryItemEntryUI selectedToolOrItem;
         private string selectedToolOrItemId;
         private Velinor.Interactions.ToolSystem toolSystem;
         private bool isMaterialsTab = true;
@@ -246,7 +245,6 @@ private bool isInventoryOpen = false;
             UpdateTabVisuals(toMaterials);
             selectedMaterialIds.Clear();
             selectedSchematic = null;
-            selectedToolOrItem = null;
             RefreshAll();
         }
 

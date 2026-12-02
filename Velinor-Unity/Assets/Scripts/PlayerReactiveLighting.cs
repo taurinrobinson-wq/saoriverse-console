@@ -1,144 +1,136 @@
 using UnityEngine;
+using System.Collections.Generic;
 
-/// <summary>
-/// Makes the 3D player respond dynamically to environmental lights in the 2.5D cave:
-/// 1. Projector: intense spectral rim/emissive, ONLY when inside the beam radius/cone.
-/// 2. Wall Lights (Square & Tube): soft cyan rim/emissive increasing with proximity.
-/// 3. Blue Fill Light (Right Side): cool blue rim/emissive increasing towards the right.
-/// </summary>
-public class PlayerReactiveLighting : MonoBehaviour
+namespace Velinor
 {
-    [Header("Player Material Target")]
-    [SerializeField] private Renderer playerRenderer;
-    [SerializeField] private Color baseAmbientRim = new Color(0.02f, 0.04f, 0.06f, 1f);
-    [SerializeField] private float maxTotalEmission = 3.0f;
-
-    [Header("Tracked Light Sources")]
-    [SerializeField] private ProjectorEffectController projector;
-    [SerializeField] private Transform squareWallLight;
-    [SerializeField] private Transform tubeWallLight;
-    [SerializeField] private Transform blueFillLight;
-
-    [Header("Range Parameters")]
-    [SerializeField] private float squareWallRange = 9.5f;
-    [SerializeField] private float tubeWallRange = 8.0f;
-    [SerializeField] private float blueFillRange = 12.0f;
-
-    private Material playerMat;
-    private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
-    private static readonly int MetallicId = Shader.PropertyToID("_Metallic");
-    private static readonly int SmoothnessId = Shader.PropertyToID("_Smoothness");
-
-    private void Start()
+    /// <summary>
+    /// Makes the 3D player respond dynamically to all environmental lights in the room.
+    /// Uses MaterialPropertyBlocks to avoid leaking materials or breaking prefabs.
+    /// </summary>
+    public class PlayerReactiveLighting : MonoBehaviour
     {
-        if (playerRenderer == null)
-            playerRenderer = GetComponentInChildren<SkinnedMeshRenderer>();
-        if (playerRenderer == null)
-            playerRenderer = GetComponentInChildren<Renderer>();
+        [Header("Settings")]
+        [SerializeField] private Color baseAmbientRim = new Color(0, 0, 0, 1f); // Set to black by default
+        [SerializeField] private float maxTotalEmission = 2.5f; // Lowered to prevent blowout
+        [SerializeField] private float smoothTime = 8f;
+        [Tooltip("Strength of the environmental color response.")]
+        [SerializeField, Min(0f)] private float lightResponseStrength = 0.4f; // Lowered default
+        [Tooltip("Lower values make light influence more noticeable before reaching the source.")]
+        [SerializeField, Range(1f, 3f)] private float falloffPower = 2.0f; // Sharper falloff
 
-        if (playerRenderer != null)
+        private List<Renderer> characterRenderers = new List<Renderer>();
+        private List<Light> reactiveLights = new List<Light>();
+        private readonly List<Color> rendererEmissions = new List<Color>();
+        private readonly List<Material[]> rendererMaterials = new List<Material[]>();
+        private MaterialPropertyBlock propBlock;
+
+        private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
+
+        private void Start()
         {
-            playerMat = playerRenderer.material;
-            playerMat.EnableKeyword("_EMISSION");
+            Initialize();
         }
 
-        FindLightSourcesIfNull();
-    }
-
-    private void FindLightSourcesIfNull()
-    {
-        if (projector == null)
-            projector = Object.FindAnyObjectByType<ProjectorEffectController>();
-
-        if (squareWallLight == null)
+        public void Initialize()
         {
-            var go = GameObject.Find("WallLight_SquarePanel");
-            if (go != null) squareWallLight = go.transform;
+            characterRenderers.Clear();
+            rendererEmissions.Clear();
+            rendererMaterials.Clear();
+            foreach (var r in GetComponentsInChildren<Renderer>(true))
+            {
+                // Only skip things that are clearly part of the shadow visual logic
+                string n = r.name.ToLower();
+                if (n.Contains("decal") || n.Contains("shadow") || n.Contains("snapshot") || n.Contains("visual_internal")) continue;
+                
+                characterRenderers.Add(r);
+                rendererEmissions.Add(baseAmbientRim);
+                rendererMaterials.Add(r.sharedMaterials);
+                
+                // Ensure emission keyword is enabled on the actual materials once
+                foreach (var mat in r.sharedMaterials)
+                {
+                    if (mat != null) mat.EnableKeyword("_EMISSION");
+                }
+            }
+
+            propBlock = new MaterialPropertyBlock();
+            RefreshLightList();
         }
 
-        if (tubeWallLight == null)
+        public void RefreshLightList()
         {
-            var go = GameObject.Find("WallLight_HorizontalTube");
-            if (go != null) tubeWallLight = go.transform;
+            reactiveLights.Clear();
+            var atmo = GameObject.Find("RoomAtmosphere");
+            if (atmo == null) atmo = GameObject.Find("SynchronizedLights");
+            
+            if (atmo != null)
+            {
+                foreach (var l in atmo.GetComponentsInChildren<Light>())
+                {
+                    reactiveLights.Add(l);
+                }
+            }
         }
 
-        if (blueFillLight == null)
+        private void Update()
         {
-            var go = GameObject.Find("RightSide_BlueFill");
-            if (go != null) blueFillLight = go.transform;
+            if (propBlock == null || characterRenderers.Count == 0) return;
+            float blend = 1f - Mathf.Exp(-smoothTime * Time.deltaTime);
+
+            for (int i = 0; i < characterRenderers.Count; i++)
+            {
+                Renderer renderer = characterRenderers[i];
+                if (renderer == null) continue;
+                
+                Color weightedLightColor = Color.black;
+                float totalLightWeight = 0f;
+                Vector3 samplePosition = renderer.bounds.center;
+
+                foreach (var light in reactiveLights)
+                {
+                    if (light == null || !light.enabled || !light.gameObject.activeInHierarchy || light.range <= 0f) continue;
+                    if ((light.cullingMask & (1 << renderer.gameObject.layer)) == 0) continue;
+                    
+                    float distance = Vector3.Distance(samplePosition, light.transform.position);
+                    float factor = Mathf.Pow(Mathf.Clamp01(1f - distance / light.range), falloffPower);
+                    float weight = factor * light.intensity;
+                    weightedLightColor += light.color * weight;
+                    totalLightWeight += weight;
+                }
+
+                // Base ambient is now the starting point (typically black)
+                Color finalEmission = baseAmbientRim;
+                
+                if (totalLightWeight > 0.001f)
+                {
+                    // Normalize the influence and apply the response strength
+                    finalEmission += weightedLightColor * (lightResponseStrength / (1f + totalLightWeight * 0.1f));
+                }
+
+                // Clamp
+                finalEmission.r = Mathf.Min(finalEmission.r, maxTotalEmission);
+                finalEmission.g = Mathf.Min(finalEmission.g, maxTotalEmission);
+                finalEmission.b = Mathf.Min(finalEmission.b, maxTotalEmission);
+                finalEmission.a = 1f;
+
+                rendererEmissions[i] = Color.Lerp(rendererEmissions[i], finalEmission, blend);
+                
+                Material[] materials = rendererMaterials[i];
+                for (int materialIndex = 0; materialIndex < materials.Length; materialIndex++)
+                {
+                    Material material = materials[materialIndex];
+                    if (material == null || !material.HasProperty(EmissionColorId)) continue;
+                    
+                    renderer.GetPropertyBlock(propBlock, materialIndex);
+                    propBlock.SetColor(EmissionColorId, rendererEmissions[i]);
+                    // REMOVED: Texture modulation which was causing the 'always glowing' look
+                    renderer.SetPropertyBlock(propBlock, materialIndex);
+                }
+            }
         }
-    }
-
-    private void Update()
-    {
-        if (playerMat == null) return;
-
-        Vector3 playerPos = transform.position;
-
-        // 1. Projector Beam Response (Strict radius check)
-        Color projContrib = Color.black;
-        float projFactor = 0f;
-        if (projector != null && projector.CheckPlayerInsideBeam(playerPos, out float beamFactor, out Color projColor))
-        {
-            projFactor = beamFactor;
-            // Intense spectral rim when inside the light cone
-            projContrib = projColor * (beamFactor * 2.5f);
-        }
-
-        // 2. Square Wall Light Response (Upper Left)
-        Color sqContrib = Color.black;
-        float sqFactor = 0f;
-        if (squareWallLight != null)
-        {
-            float dist = Vector3.Distance(playerPos, squareWallLight.position);
-            sqFactor = Mathf.Clamp01(1f - (dist / squareWallRange));
-            sqFactor = sqFactor * sqFactor; // Smooth falloff curve
-            Color sqColor = new Color(0.2f, 0.95f, 1.0f);
-            sqContrib = sqColor * (sqFactor * 1.1f);
-        }
-
-        // 3. Horizontal Tube Light Response (Lower Mid-Left)
-        Color tubeContrib = Color.black;
-        float tubeFactor = 0f;
-        if (tubeWallLight != null)
-        {
-            float dist = Vector3.Distance(playerPos, tubeWallLight.position);
-            tubeFactor = Mathf.Clamp01(1f - (dist / tubeWallRange));
-            tubeFactor = tubeFactor * tubeFactor;
-            Color tubeColor = new Color(0.12f, 0.9f, 1.0f);
-            tubeContrib = tubeColor * (tubeFactor * 0.95f);
-        }
-
-        // 4. Blue Fill Light Response (Right Side)
-        Color blueContrib = Color.black;
-        float blueFactor = 0f;
-        if (blueFillLight != null)
-        {
-            float dist = Vector3.Distance(playerPos, blueFillLight.position);
-            blueFactor = Mathf.Clamp01(1f - (dist / blueFillRange));
-            blueFactor = blueFactor * blueFactor;
-            Color blueColor = new Color(0.15f, 0.45f, 0.95f);
-            blueContrib = blueColor * (blueFactor * 1.3f);
-        }
-
-        // 5. Combine Environmental Lighting Responses
-        Color totalEmission = baseAmbientRim + projContrib + sqContrib + tubeContrib + blueContrib;
-        // Clamp to prevent blowout
-        totalEmission.r = Mathf.Min(totalEmission.r, maxTotalEmission);
-        totalEmission.g = Mathf.Min(totalEmission.g, maxTotalEmission);
-        totalEmission.b = Mathf.Min(totalEmission.b, maxTotalEmission);
-
-        Color currentEmission = playerMat.GetColor(EmissionColorId);
-        playerMat.SetColor(EmissionColorId, Color.Lerp(currentEmission, totalEmission, Time.deltaTime * 8f));
-
-        // Adjust specular response based on proximity to active lights
-        float maxLightFactor = Mathf.Max(projFactor, Mathf.Max(sqFactor, Mathf.Max(tubeFactor, blueFactor)));
-        float targetMetallic = Mathf.Lerp(0.70f, 0.95f, maxLightFactor);
-        float targetSmoothness = Mathf.Lerp(0.65f, 0.88f, maxLightFactor);
-
-        playerMat.SetFloat(MetallicId, Mathf.Lerp(playerMat.GetFloat(MetallicId), targetMetallic, Time.deltaTime * 5f));
-        playerMat.SetFloat(SmoothnessId, Mathf.Lerp(playerMat.GetFloat(SmoothnessId), targetSmoothness, Time.deltaTime * 5f));
     }
 }
+
+
 
 

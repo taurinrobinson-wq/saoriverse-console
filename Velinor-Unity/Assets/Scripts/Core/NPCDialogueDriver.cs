@@ -34,6 +34,8 @@ namespace Velinor.Core
         [Header("Transform Configuration")]
         [SerializeField] private Vector3 npcScale = new Vector3(1.8f, 1.8f, 1.8f);
         [SerializeField] private bool useDefaultScale = true;
+        [SerializeField] private bool fixXRotationOnAwake = true;  // Added toggle
+        [SerializeField] private bool fixZRotationOnAwake = false; // Added toggle
 
         [Header("Collider Configuration")]
         [SerializeField] private float colliderHeight = 1.5f;
@@ -76,11 +78,27 @@ namespace Velinor.Core
                 Debug.Log($"[NPCDialogueDriver] {npcName}: DialogueManager created successfully");
             }
 
-            // Fix any baked-in X rotation (e.g., Asuna skeleton)
+            // Optional transform corrections
             Vector3 eulerAngles = transform.localEulerAngles;
-            eulerAngles.x = 0f;
-            transform.localEulerAngles = eulerAngles;
-            Debug.Log($"[NPCDialogueDriver] {npcName}: X rotation corrected to 0");
+            bool changed = false;
+            
+            if (fixXRotationOnAwake)
+            {
+                eulerAngles.x = 0f;
+                changed = true;
+            }
+            
+            if (fixZRotationOnAwake)
+            {
+                eulerAngles.z = 0f;
+                changed = true;
+            }
+
+            if (changed)
+            {
+                transform.localEulerAngles = eulerAngles;
+                Debug.Log($"[NPCDialogueDriver] {npcName}: Rotation corrected (X:{fixXRotationOnAwake}, Z:{fixZRotationOnAwake})");
+            }
 
             // Apply scale if enabled
             if (useDefaultScale)

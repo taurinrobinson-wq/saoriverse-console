@@ -26,12 +26,13 @@ using Velinor.Core;
 public class PlayerController2D5 : MonoBehaviour
 {
     [Header("Movement")]
-    [SerializeField] private float moveSpeed = 3f;
+    [SerializeField] private float moveSpeed = 4.5f; // Increased for better stride matching
     [SerializeField] private float verticalMoveSpeedMultiplier = 0.6f; // Slower vertical movement for perspective depth
     [SerializeField] private float minX = -10f;
-[SerializeField] private float maxX = 10f;
+    [SerializeField] private float maxX = 10f;
     [SerializeField] private float minY = -5f;
     [SerializeField] private float maxY = 5f;
+    [SerializeField] private float animationSpeedDivisor = 4.5f; // Added to tune foot sliding
 
     [Header("Depth Scaling")]
     [SerializeField] private float minScale = 0.5f; // Smallest when at top (farthest)
@@ -43,9 +44,12 @@ public class PlayerController2D5 : MonoBehaviour
 
     private Vector3 currentPosition;
     private float currentScale = 1f;
+    private float smoothedSpeed = 0f;
+    private Quaternion lastRotation = Quaternion.identity;
     private SpriteRenderer cachedSpriteRenderer;
     private Animator animator;
     private CharacterController characterController;
+    private Rigidbody rb;
 
     // Animation parameter hashes
     private int animIDSpeed;
@@ -57,6 +61,7 @@ public class PlayerController2D5 : MonoBehaviour
         cachedSpriteRenderer = spriteRenderer != null ? spriteRenderer : GetComponent<SpriteRenderer>();
         animator = GetComponent<Animator>();
         characterController = GetComponent<CharacterController>();
+        rb = GetComponent<Rigidbody>();
 
         // ENSURE skinWidth is optimized for small colliders
         if (characterController != null)
@@ -83,6 +88,7 @@ public class PlayerController2D5 : MonoBehaviour
         }
 
         currentPosition = transform.position;
+        lastRotation = transform.rotation;
 
         // Immediate scale calculation for first frame
         UpdateDepthScaling(true);
@@ -111,9 +117,15 @@ public class PlayerController2D5 : MonoBehaviour
 
         HandleMovement();
         HandleInteraction();
-        UpdateDepthScaling(true); // Changed to immediate to prevent 'catching up' lag during movement
+        UpdateDepthScaling(true); 
         ApplyTransform();
-}
+    }
+
+    private void LateUpdate()
+    {
+        // Force rotation in LateUpdate to override any animation-driven resets (e.g. non-baked root rotation)
+        transform.rotation = lastRotation;
+    }
 
     /// <summary>
     /// Teleports the player to a new position and updates scale immediately.
@@ -131,14 +143,8 @@ public class PlayerController2D5 : MonoBehaviour
     {
         Vector2 input = Vector2.zero;
 
-        // Force currentPosition to stay on the Z=0 plane to prevent drift
-        currentPosition.z = 0;
-        if (transform.position.z != 0)
-        {
-            Vector3 pos = transform.position;
-            pos.z = 0;
-            transform.position = pos;
-        }
+        // Populate currentPosition from transform if moved externally
+        currentPosition = transform.position;
 
         // Get raw input
 #if ENABLE_INPUT_SYSTEM
@@ -170,8 +176,8 @@ Vector3 newPosition = currentPosition + movement;
         // 2D & 3D Obstacle Collision Handling with independent X and Y axis sliding
         if (movement.sqrMagnitude > 0.000001f)
         {
-            Vector2 colOffset = new Vector2(0f, 0.25f);
-            float colRadius = 0.35f;
+            Vector2 colOffset = Vector2.zero;
+            float colRadius = 0.1f;
 
             // Test X movement independently
             Vector2 checkPosX = new Vector2(currentPosition.x + movement.x, currentPosition.y) + colOffset;
@@ -187,9 +193,11 @@ Vector3 newPosition = currentPosition + movement;
                 }
             }
 
-            if (!blockedX && Physics.CheckSphere(new Vector3(checkPosX.x, checkPosX.y, 0f), colRadius, ~0, QueryTriggerInteraction.Ignore))
+            // 3D local check (Z=0 plane)
+            Vector3 worldPos3DX = new Vector3(checkPosX.x, checkPosX.y, 0f);
+            if (!blockedX && Physics.CheckSphere(worldPos3DX, colRadius, ~0, QueryTriggerInteraction.Ignore))
             {
-                Collider[] hits3D = Physics.OverlapSphere(new Vector3(checkPosX.x, checkPosX.y, 0f), colRadius, ~0, QueryTriggerInteraction.Ignore);
+                Collider[] hits3D = Physics.OverlapSphere(worldPos3DX, colRadius, ~0, QueryTriggerInteraction.Ignore);
                 foreach (var h in hits3D)
                 {
                     if (h.gameObject != gameObject && !h.transform.IsChildOf(transform))
@@ -219,9 +227,11 @@ Vector3 newPosition = currentPosition + movement;
                 }
             }
 
-            if (!blockedY && Physics.CheckSphere(new Vector3(checkPosY.x, checkPosY.y, 0f), colRadius, ~0, QueryTriggerInteraction.Ignore))
+            // 3D local check (Z=0 plane)
+            Vector3 worldPos3DY = new Vector3(checkPosY.x, checkPosY.y, 0f);
+            if (!blockedY && Physics.CheckSphere(worldPos3DY, colRadius, ~0, QueryTriggerInteraction.Ignore))
             {
-                Collider[] hits3D = Physics.OverlapSphere(new Vector3(checkPosY.x, checkPosY.y, 0f), colRadius, ~0, QueryTriggerInteraction.Ignore);
+                Collider[] hits3D = Physics.OverlapSphere(worldPos3DY, colRadius, ~0, QueryTriggerInteraction.Ignore);
                 foreach (var h in hits3D)
                 {
                     if (h.gameObject != gameObject && !h.transform.IsChildOf(transform))
@@ -250,12 +260,15 @@ Vector3 newPosition = currentPosition + movement;
         {
             // StarterAssets blend tree: 0=idle, 2=walk, 6=run
             bool isMoving = input.sqrMagnitude > 0.01f;
-            float speedParam = isMoving ? 2.0f : 0f;
+            float targetSpeedParam = isMoving ? 2.0f : 0f;
             
-            // Scale playback speed based on moveSpeed relative to the 'standard' walk speed of 3.0
-            float motionSpeedScale = isMoving ? (moveSpeed / 3.0f) : 1f;
+            // Smooth the speed parameter
+            smoothedSpeed = Mathf.Lerp(smoothedSpeed, targetSpeedParam, Time.deltaTime * 10f);
 
-            animator.SetFloat(animIDSpeed, speedParam);
+            // Scale playback speed based on moveSpeed relative to the 'standard' walk speed
+            float motionSpeedScale = isMoving ? (moveSpeed / animationSpeedDivisor) : 1f;
+
+            animator.SetFloat(animIDSpeed, smoothedSpeed);
             animator.SetFloat(animIDMotionSpeed, motionSpeedScale);
             animator.SetBool(animIDGrounded, true);
         }
@@ -264,7 +277,7 @@ Vector3 newPosition = currentPosition + movement;
         if (input.sqrMagnitude > 0.01f)
         {
             float targetAngle = Mathf.Atan2(input.x, input.y) * Mathf.Rad2Deg;
-            transform.rotation = Quaternion.Euler(0, targetAngle, 0);
+            lastRotation = Quaternion.Euler(0, targetAngle, 0);
         }
     }
 
@@ -328,15 +341,18 @@ Vector3 newPosition = currentPosition + movement;
 
     private void ApplyTransform()
     {
-        currentPosition.z = 0;
+        // Use Y-position for Z-depth to handle 2.5D sorting (higher Y = further back)
+        currentPosition.z = currentPosition.y;
         
-        if (characterController != null && characterController.enabled)
+        if (rb != null)
         {
-            transform.position = currentPosition;
+            rb.MovePosition(currentPosition);
+            rb.MoveRotation(lastRotation);
         }
         else
         {
             transform.position = currentPosition;
+            transform.rotation = lastRotation;
         }
         transform.localScale = new Vector3(currentScale, currentScale, currentScale);
     }
