@@ -51,19 +51,19 @@ EditorBuildSettings:
     path: Assets/Scenes/InsideMarket_02.unity
     guid: 34818071c367c5a4d8216635be20d219
   - enabled: 1
-    path: Assets/Scenes/MachinesCave_00_URP.unity
+    path: Assets/Scenes/MachinesCave/MachinesCave_00/MachinesCave_00_URP.unity
     guid: 9e14c9c8f9015aa45bd97333414c857d
   - enabled: 1
     path: Assets/Prefabs/MachinesCave_01.unity
     guid: 4ee4dc9b9d0f3cd4b84f79538bfff866
   - enabled: 1
-    path: Assets/Scenes/MachinesCave_02.unity
+    path: Assets/Scenes/MachinesCave/MachinesCave_02/MachinesCave_02.unity
     guid: eba0beb40fc3b0d4fb49ec0764ac2efd
   - enabled: 1
     path: Assets/Scenes/Marketplace.unity
     guid: e6ff2990f90715a43b23353d68f1bdcf
   - enabled: 1
-    path: Assets/Scenes/MachinesCave_01.unity
+    path: Assets/Scenes/MachinesCave/MachinesCave_01/MachinesCave_01.unity
     guid: 5f5bd95c9366ef14bae51330ec4a5fa7
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}

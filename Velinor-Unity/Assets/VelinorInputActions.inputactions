@@ -1,4 +1,5 @@
 {
+    "version": 1,
     "name": "VelinorInputActions",
     "maps": [
         {
@@ -6,19 +7,10 @@
             "id": "e5c8e3a1-7c5e-4b7e-8e3a-1c7c5e4b7e8e",
             "actions": [
                 {
-                    "name": "Toggle_Diary",
-                    "type": "Button",
-                    "id": "d4c8e3a1-7c5e-4b7e-8e3a-1c7c5e4b7e8e",
-                    "expectedControlType": "Button",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
-                },
-                {
-                    "name": "Toggle_Codex",
+                    "name": "ToggleCodex",
                     "type": "Button",
                     "id": "c3c8e3a1-7c5e-4b7e-8e3a-1c7c5e4b7e8e",
-                    "expectedControlType": "Button",
+                    "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
@@ -27,7 +19,43 @@
                     "name": "Interact",
                     "type": "Button",
                     "id": "b2c8e3a1-7c5e-4b7e-8e3a-1c7c5e4b7e8e",
-                    "expectedControlType": "Button",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "ToggleInventory",
+                    "type": "Button",
+                    "id": "1d4555a9-7915-4131-888c-13d4c9c84429",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Click",
+                    "type": "Button",
+                    "id": "306727c4-6b62-456e-89d9-d6fd9f7c1e8c",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Continue",
+                    "type": "Button",
+                    "id": "294dd568-2ea6-4404-8aed-2bae90136a9b",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "DialogueStart",
+                    "type": "Button",
+                    "id": "2f02c383-4661-4e94-ad8a-084f0997685d",
+                    "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
@@ -36,23 +64,12 @@
             "bindings": [
                 {
                     "name": "",
-                    "id": "a1c8e3a1-7c5e-4b7e-8e3a-1c7c5e4b7e8e",
-                    "path": "<Keyboard>/n",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Toggle_Diary",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
                     "id": "90c8e3a1-7c5e-4b7e-8e3a-1c7c5e4b7e8e",
                     "path": "<Keyboard>/c",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "Toggle_Codex",
+                    "action": "ToggleCodex",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -64,6 +81,238 @@
                     "processors": "",
                     "groups": "",
                     "action": "Interact",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "16d8ab70-98a5-4759-a72c-2874fdc0fbfd",
+                    "path": "<Keyboard>/i",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "ToggleInventory",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "ae805a4d-d445-4932-bf1e-87f0f1c75590",
+                    "path": "<Mouse>/leftButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Click",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "6cf9d3da-9f6d-414b-bc10-17c97953d1c4",
+                    "path": "<Keyboard>/space",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Continue",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "186f203f-bb73-42f8-aa81-c2e8b5d344f7",
+                    "path": "<Keyboard>/g",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "DialogueStart",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
+        },
+        {
+            "name": "Character",
+            "id": "b4cbfd51-e6b1-4153-8f36-8572556721fa",
+            "actions": [
+                {
+                    "name": "PlayIdleAnimation",
+                    "type": "Button",
+                    "id": "2a3eb8c8-0be5-47fa-b875-fbe0b0a69ee5",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "PlayWalkAnimation",
+                    "type": "Button",
+                    "id": "7c880804-4b6b-451a-aedb-7e04f26f15f7",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "PlaySitAnimation",
+                    "type": "Button",
+                    "id": "d0364fc7-5383-4ede-aed7-b6379765661c",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "PlayDismantleAnimation",
+                    "type": "Button",
+                    "id": "ae08b7c6-e8c3-4481-9278-7650905c05d3",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "PlayPickupAnimation",
+                    "type": "Button",
+                    "id": "d4608756-ad7a-4f4e-9248-f752c87e0567",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "PlayTalkAnimation",
+                    "type": "Button",
+                    "id": "516e6236-fceb-41c7-b4a1-d01680f2f3a7",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "ToggleCinematicMode",
+                    "type": "Button",
+                    "id": "47381010-7b12-495f-9423-8c6d477f5c1e",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "ApplyExpression",
+                    "type": "Button",
+                    "id": "70e19a5f-aebe-4f9a-a585-2d1c25b3fd20",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "PlayCodexAnimation",
+                    "type": "Button",
+                    "id": "c942f390-0d9b-41b6-8d4b-b739c60901ed",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "491bc655-7efa-4d1b-a129-c5f480364e67",
+                    "path": "<Keyboard>/y",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "PlayIdleAnimation",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "b49a8dec-c151-4668-8a6a-775bd2bba452",
+                    "path": "<Keyboard>/w",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "PlayWalkAnimation",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "f54ef67e-0496-40bd-a1ae-a5ebc270e0fb",
+                    "path": "<Keyboard>/k",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "PlaySitAnimation",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "da73f875-5198-4543-9266-1f4597779dfc",
+                    "path": "<Keyboard>/d",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "PlayDismantleAnimation",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "68c455a0-e6de-4154-b674-4f826e441561",
+                    "path": "<Keyboard>/p",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "PlayPickupAnimation",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "311fad99-c2d2-4133-a48a-aa89d28767c0",
+                    "path": "<Keyboard>/t",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "PlayTalkAnimation",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "5c2b55b2-ed25-41d1-8230-3d5809591a47",
+                    "path": "<Keyboard>/m",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "ToggleCinematicMode",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "5de42738-5a1a-493d-abbb-44a4058bf334",
+                    "path": "<Keyboard>/n",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "ApplyExpression",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "38df582f-6d99-4177-b4d0-9206b0849a90",
+                    "path": "<Keyboard>/u",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "PlayCodexAnimation",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

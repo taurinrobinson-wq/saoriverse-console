@@ -4,6 +4,8 @@ Shader "Custom/SpriteSilhouette"
     {
         [PerRendererData] _BaseMap ("Sprite Texture", 2D) = "white" {}
         _BaseColor ("Shadow Color", Color) = (0,0,0,0.5)
+        _ShadowShear ("Shear", Float) = 0
+        _ShadowTaper ("Taper", Float) = 0
     }
 
     SubShader
@@ -45,12 +47,21 @@ Shader "Custom/SpriteSilhouette"
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseColor;
+                float _ShadowShear;
+                float _ShadowTaper;
             CBUFFER_END
 
             Varyings vert(Attributes input)
             {
                 Varyings output;
-                output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                float3 positionOS = input.positionOS.xyz;
+                
+                // Apply shear and taper
+                // Assume Y=0 is the foot pivot
+                positionOS.x += _ShadowShear * positionOS.y;
+                positionOS.x *= (1.0 + _ShadowTaper * positionOS.y);
+                
+                output.positionCS = TransformObjectToHClip(positionOS);
                 output.uv = input.uv;
                 output.color = input.color;
                 return output;

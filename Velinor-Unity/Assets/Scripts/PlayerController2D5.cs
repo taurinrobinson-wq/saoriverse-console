@@ -41,6 +41,12 @@ public class PlayerController2D5 : MonoBehaviour
 
     [Header("Visuals")]
     [SerializeField] private SpriteRenderer spriteRenderer;
+    [SerializeField] private Transform characterRig;
+    [SerializeField] private Velinor.Utils.CharacterSnapshotShadow characterShadow;
+
+    [Header("Rig Tilt")]
+    [SerializeField] private float tiltAngle = 3f;
+    [SerializeField] private float tiltSpeed = 10f;
 
     private Vector3 currentPosition;
     private float currentScale = 1f;
@@ -59,6 +65,8 @@ public class PlayerController2D5 : MonoBehaviour
     private void Start()
     {
         cachedSpriteRenderer = spriteRenderer != null ? spriteRenderer : GetComponent<SpriteRenderer>();
+        if (characterShadow == null) characterShadow = GetComponent<Velinor.Utils.CharacterSnapshotShadow>();
+        if (characterRig == null) characterRig = transform.Find("VelinorRIG");
         animator = GetComponent<Animator>();
         characterController = GetComponent<CharacterController>();
         rb = GetComponent<Rigidbody>();
@@ -162,6 +170,20 @@ public class PlayerController2D5 : MonoBehaviour
         if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) input.y += 1f;
         if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) input.y -= 1f;
 #endif
+        
+        // Handle Rig Tilt based on facing direction
+        if (characterRig != null)
+        {
+            float targetTilt = 0f;
+            Vector3 facing = lastRotation * Vector3.forward;
+            
+            // Check the vertical component of the facing direction (Z in world, representing Away/Towards)
+            if (facing.z > 0.1f) targetTilt = -tiltAngle;       // Facing Away (Up/Backwards)
+            else if (facing.z < -0.1f) targetTilt = tiltAngle;  // Facing Towards (Down/Forward)
+
+            Quaternion targetRot = Quaternion.Euler(targetTilt, 0, 0);
+            characterRig.localRotation = Quaternion.Lerp(characterRig.localRotation, targetRot, Time.deltaTime * tiltSpeed);
+        }
 
         // Calculate world movement
         Vector3 moveDir = new Vector3(input.x, input.y * verticalMoveSpeedMultiplier, 0);
@@ -341,8 +363,9 @@ Vector3 newPosition = currentPosition + movement;
 
     private void ApplyTransform()
     {
-        // Use Y-position for Z-depth to handle 2.5D sorting (higher Y = further back)
-        currentPosition.z = currentPosition.y;
+        // Use a fixed Z-depth (0) to ensure reliable interaction and lighting.
+        // Sorting is now handled by the Project's CustomAxis Transparency Sort (0, 1, 0).
+        currentPosition.z = 0;
         
         if (rb != null)
         {
@@ -355,6 +378,11 @@ Vector3 newPosition = currentPosition + movement;
             transform.rotation = lastRotation;
         }
         transform.localScale = new Vector3(currentScale, currentScale, currentScale);
+
+        if (characterShadow != null)
+        {
+            characterShadow.RefreshShadowPreview();
+        }
     }
 
     public Vector3 GetPlayerPosition() => currentPosition;

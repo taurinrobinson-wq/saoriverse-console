@@ -8,6 +8,7 @@ namespace Velinor.Utils
     /// Locks capture orientation and manages Z-depth for 2.5D floor visibility.
     /// </summary>
     [ExecuteAlways]
+    [DefaultExecutionOrder(100)]
     public class CharacterSnapshotShadow : MonoBehaviour
     {
         [Header("References")]
@@ -24,9 +25,23 @@ namespace Velinor.Utils
         [Tooltip("Shear the shadow sideways while keeping its bottom edge fixed. Negative leans left; positive leans right.")]
         [Range(-3f, 3f)]
         [SerializeField] private float shadowShear = 0f;
+        [Tooltip("Taper the shadow for perspective. Positive makes the head wider; negative makes it narrower.")]
+        [Range(-2f, 2f)]
+        [SerializeField] private float shadowTaper = 0f;
         [Tooltip("How fuzzy/soft the shadow edges look.")]
         [Range(0f, 0.05f)]
         [SerializeField] private float shadowBlur = 0.01f;
+
+        [Header("Artistic Controls")]
+        [SerializeField] private float shadowLengthMultiplier = 1.0f;
+        [SerializeField] private float shadowWidthMultiplier = 1.0f;
+        [SerializeField] private float shadowOffsetX = 0.0f;
+        [SerializeField] private float shadowOffsetY = 0.0f;
+        [SerializeField] private float shadowRotationOffset = 0.0f;
+        [Range(-3f, 3f)]
+        [SerializeField] private float shadowSkew = 0.0f;
+        [SerializeField] private float minShadowLength = 0.1f;
+        [SerializeField] private float maxShadowLength = 5.0f;
 
         [Header("Capture Settings")]
         [SerializeField] private int resolution = 256;
@@ -38,6 +53,7 @@ namespace Velinor.Utils
         private Texture2D geometryTexture;
         private Sprite geometrySprite;
         private float appliedShear = float.NaN;
+        private float appliedTaper = float.NaN;
         private SkinnedMeshRenderer[] captureRenderers;
 
         private void OnEnable() { Setup(); }
@@ -49,13 +65,22 @@ namespace Velinor.Utils
             if (snapshotCamera != null)
             {
                 snapshotCamera.targetTexture = null;
-                if (Application.isPlaying) Destroy(snapshotCamera.gameObject); else DestroyImmediate(snapshotCamera.gameObject);
+                GameObject camGo = snapshotCamera.gameObject;
+                if (Application.isPlaying) Destroy(camGo); else DestroyImmediate(camGo);
                 snapshotCamera = null;
             }
             if (shadowRenderer != null)
             {
                 if (shadowRenderer.sharedMaterial == shadowMaterial) shadowRenderer.sharedMaterial = null;
                 if (shadowRenderer.sprite == geometrySprite) shadowRenderer.sprite = null;
+                
+                // If we created this visual (internal), destroy it
+                if (shadowRenderer.gameObject.name.StartsWith("ShadowVisual_Internal_"))
+                {
+                    GameObject visualGo = shadowRenderer.gameObject;
+                    if (Application.isPlaying) Destroy(visualGo); else DestroyImmediate(visualGo);
+                }
+                shadowRenderer = null;
             }
             if (shadowTex != null)
             {
@@ -73,10 +98,9 @@ namespace Velinor.Utils
             Cleanup();
             captureRenderers = GetComponentsInChildren<SkinnedMeshRenderer>(true);
             
-            // 1. Create Capture Camera (Pinned to World View)
-            GameObject camGo = new GameObject("ShadowCaptureCam_Internal");
-            camGo.transform.SetParent(transform);
-            camGo.hideFlags = HideFlags.HideAndDontSave;
+            // 1. Create Capture Camera (Detached from character to avoid rotation/scale artifacts)
+            GameObject camGo = new GameObject("ShadowCaptureCam_Internal_" + gameObject.name);
+            camGo.hideFlags = HideFlags.DontSave;
             
             snapshotCamera = camGo.AddComponent<Camera>();
             snapshotCamera.orthographic = true;
@@ -95,28 +119,24 @@ namespace Velinor.Utils
 
             // The sprite's own texture must not overwrite the captured silhouette.
             shadowMaterial = new Material(silhouetteShader != null ? silhouetteShader : Shader.Find("Velinor/PlayerSnapshotShadow"));
-            shadowMaterial.hideFlags = HideFlags.HideAndDontSave;
+            shadowMaterial.hideFlags = HideFlags.DontSave;
             shadowMaterial.SetTexture("_ShadowTexture", shadowTex);
 
             if (shadowRenderer == null)
             {
-                Transform t = transform.Find("ShadowVisual");
-                if (t != null) shadowRenderer = t.GetComponent<SpriteRenderer>();
-                else
-                {
-                    GameObject visual = new GameObject("ShadowVisual");
-                    visual.transform.SetParent(transform, false);
-                    shadowRenderer = visual.AddComponent<SpriteRenderer>();
-                }
+                GameObject visual = new GameObject("ShadowVisual_Internal_" + gameObject.name);
+                visual.hideFlags = HideFlags.DontSave;
+                shadowRenderer = visual.AddComponent<SpriteRenderer>();
             }
+            
             if (geometrySprite == null)
             {
                 geometryTexture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-                geometryTexture.hideFlags = HideFlags.HideAndDontSave;
+                geometryTexture.hideFlags = HideFlags.DontSave;
                 geometryTexture.SetPixels(new[] { Color.white, Color.white, Color.white, Color.white });
                 geometryTexture.Apply();
                 geometrySprite = Sprite.Create(geometryTexture, new Rect(0, 0, 2, 2), new Vector2(0.5f, 0f), 2f);
-                geometrySprite.hideFlags = HideFlags.HideAndDontSave;
+                geometrySprite.hideFlags = HideFlags.DontSave;
                 shadowRenderer.sprite = geometrySprite;
                 appliedShear = float.NaN;
             }
@@ -149,24 +169,46 @@ namespace Velinor.Utils
             if (!hasBounds) return;
             snapshotCamera.transform.position = captureBounds.center + Vector3.back * 10f;
             snapshotCamera.transform.rotation = Quaternion.identity;
+            snapshotCamera.transform.localScale = Vector3.one;
             snapshotCamera.orthographicSize = Mathf.Max(captureBounds.extents.y, captureBounds.extents.x) * 1.05f;
             snapshotCamera.cullingMask = characterLayer;
 
-            // Position shadow relative to player
-            shadowRenderer.transform.position = transform.position + new Vector3(localOffset.x, localOffset.y, localOffset.z - 0.1f);
-            shadowRenderer.transform.rotation = Quaternion.Euler(0, 0, shadowRotation);
-            shadowRenderer.transform.localScale = new Vector3(shadowScale.x, shadowScale.y, 1f);
+            // Position shadow visual in world space
+            // This bypasses the character's rotation entirely, preventing flips and glitches,
+            // while the texture capture still reflects the character's directional profile.
+            // We multiply by character scale to ensure the shadow grows/shrinks with the player.
+            float characterScale = transform.localScale.x;
+
+            // Calculate effective shadow length and width
+            float effectiveLength = shadowScale.y * characterScale * shadowLengthMultiplier;
+            effectiveLength = Mathf.Clamp(effectiveLength, minShadowLength, maxShadowLength);
+            float effectiveWidth = shadowScale.x * characterScale * shadowWidthMultiplier;
+
+            // Calculate final position using artistic offsets
+            Vector3 artisticOffset = new Vector3(shadowOffsetX, shadowOffsetY, 0) * characterScale;
+            Vector3 scaledOffset = (localOffset * characterScale) + artisticOffset;
             
-            if (geometrySprite != null && appliedShear != shadowShear)
+            shadowRenderer.transform.position = transform.position + new Vector3(scaledOffset.x, scaledOffset.y, scaledOffset.z - 0.1f);
+            shadowRenderer.transform.rotation = Quaternion.Euler(0, 0, shadowRotation + shadowRotationOffset);
+            
+            // Apply effective dimensions
+            shadowRenderer.transform.localScale = new Vector3(effectiveWidth, effectiveLength, 1f);
+            
+            float totalShear = shadowShear + shadowSkew;
+            if (geometrySprite != null && (appliedShear != totalShear || appliedTaper != shadowTaper))
             {
+                // Ensure the renderer doesn't cull when sheared/tapered out of its original 1x1 box
+                float horizontalStretch = 1f + Mathf.Abs(totalShear) + Mathf.Abs(shadowTaper);
                 shadowRenderer.localBounds = new Bounds(
-                    new Vector3(shadowShear * 0.5f, 0.5f, 0f),
-                    new Vector3(1f + Mathf.Abs(shadowShear), 1f, 0.2f));
-                appliedShear = shadowShear;
+                    new Vector3(totalShear * 0.5f, 0.5f, 0f),
+                    new Vector3(horizontalStretch, 1f, 0.2f));
+                appliedShear = totalShear;
+                appliedTaper = shadowTaper;
             }
 
             shadowMaterial.SetColor("_BaseColor", shadowColor);
-            shadowMaterial.SetFloat("_ShadowShear", shadowShear);
+            shadowMaterial.SetFloat("_ShadowShear", totalShear);
+            shadowMaterial.SetFloat("_ShadowTaper", shadowTaper);
             shadowMaterial.SetFloat("_BlurSize", shadowBlur);
             
             snapshotCamera.Render();

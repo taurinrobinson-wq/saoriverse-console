@@ -12,42 +12,59 @@ namespace Velinor.Utils
     [ExecuteAlways]
     public class SpriteShadow : MonoBehaviour
     {
+        [Header("References")]
+        [SerializeField] private SpriteRenderer sourceRenderer;
+        [SerializeField] private SpriteRenderer shadowRenderer;
+
         [Header("Appearance")]
         [SerializeField] private Color shadowColor = new Color(0, 0, 0, 0.4f);
+        [Tooltip("If assigned, this sprite will be used for the shadow instead of the source character's sprite.")]
+        [SerializeField] private Sprite shadowSpriteOverride;
+        [SerializeField] private Vector2 shadowScale = new Vector2(1.5f, 0.4f);
+        [SerializeField] private Vector3 localOffset = new Vector3(0, -0.07f, 0.05f);
+        [SerializeField] private float shadowRotation = 10f;
+        [Tooltip("Shear the shadow sideways while keeping its bottom edge fixed. Negative leans left; positive leans right.")]
+        [Range(-3f, 3f)]
+        [SerializeField] private float shadowShear = 0f;
+        [Tooltip("Taper the shadow for perspective. Positive makes the head wider; negative makes it narrower.")]
+        [Range(-2f, 2f)]
+        [SerializeField] private float shadowTaper = 0f;
         [SerializeField] private string sortingLayerName = "";
         [SerializeField] private int sortingOrderOffset = -1;
 
-        private SpriteRenderer sourceRenderer;
-        private SpriteRenderer shadowRenderer;
+        [Header("Artistic Controls")]
+        [SerializeField] private float shadowLengthMultiplier = 1.0f;
+        [SerializeField] private float shadowWidthMultiplier = 1.0f;
+        [SerializeField] private float shadowOffsetX = 0.0f;
+        [SerializeField] private float shadowOffsetY = 0.0f;
+        [SerializeField] private float shadowRotationOffset = 0.0f;
+        [Range(-3f, 3f)]
+        [SerializeField] private float shadowSkew = 0.0f;
+        [SerializeField] private float minShadowLength = 0.1f;
+        [SerializeField] private float maxShadowLength = 5.0f;
+
         private GameObject shadowObject;
         private Material shadowMaterial;
+        private float appliedShear = float.NaN;
+        private float appliedTaper = float.NaN;
 
         private void Awake()
         {
-            // Disable this script immediately in play mode - we don't want it running at runtime
-            if (Application.isPlaying)
-            {
-                this.enabled = false;
-                return;
-            }
+            // We now allow this script to run at runtime to support dynamic artistic controls
         }
 
         private void OnEnable()
         {
-            // Safety check: if we somehow got enabled in play mode, disable immediately
-            if (Application.isPlaying)
-            {
-                this.enabled = false;
-                return;
-            }
-
             Initialize();
         }
 
         private void Initialize()
         {
-            sourceRenderer = GetComponent<SpriteRenderer>();
-            if (sourceRenderer == null) sourceRenderer = GetComponentInChildren<SpriteRenderer>();
+            if (sourceRenderer == null)
+            {
+                sourceRenderer = GetComponent<SpriteRenderer>();
+                if (sourceRenderer == null) sourceRenderer = GetComponentInChildren<SpriteRenderer>();
+            }
             
             if (sourceRenderer == null) return;
 
@@ -69,10 +86,13 @@ namespace Velinor.Utils
             shadowObject.hideFlags = HideFlags.None;
 
             // Set up renderer component
-            shadowRenderer = shadowObject.GetComponent<SpriteRenderer>();
-            if (shadowRenderer == null) 
+            if (shadowRenderer == null)
             {
-                shadowRenderer = shadowObject.AddComponent<SpriteRenderer>();
+                shadowRenderer = shadowObject.GetComponent<SpriteRenderer>();
+                if (shadowRenderer == null) 
+                {
+                    shadowRenderer = shadowObject.AddComponent<SpriteRenderer>();
+                }
             }
 
             // Set up material
@@ -97,13 +117,6 @@ namespace Velinor.Utils
 
         private void LateUpdate()
         {
-            // Safety: if running and not disabled yet, disable now
-            if (Application.isPlaying)
-            {
-                this.enabled = false;
-                return;
-            }
-
             // Reinitialize only if components are missing
             if (shadowObject == null || sourceRenderer == null || shadowRenderer == null)
             {
@@ -119,8 +132,16 @@ namespace Velinor.Utils
             if (shadowRenderer == null || sourceRenderer == null) 
                 return;
 
-            // Sync sprite and flip
-            shadowRenderer.sprite = sourceRenderer.sprite;
+            // Sync sprite: Use override if available, otherwise sync with source
+            if (shadowSpriteOverride != null)
+            {
+                shadowRenderer.sprite = shadowSpriteOverride;
+            }
+            else
+            {
+                shadowRenderer.sprite = sourceRenderer.sprite;
+            }
+
             shadowRenderer.flipX = sourceRenderer.flipX;
             shadowRenderer.flipY = sourceRenderer.flipY;
 
@@ -133,11 +154,44 @@ namespace Velinor.Utils
                 : sortingLayerName;
             shadowRenderer.sortingOrder = sourceRenderer.sortingOrder + sortingOrderOffset;
 
-            // Sync material color
-            MaterialPropertyBlock mpb = new MaterialPropertyBlock();
-            shadowRenderer.GetPropertyBlock(mpb);
-            mpb.SetColor("_BaseColor", shadowColor);
-            shadowRenderer.SetPropertyBlock(mpb);
+            // Handle Transform
+            float characterScale = transform.localScale.x;
+
+            // Calculate effective shadow length and width
+            float effectiveLength = shadowScale.y * characterScale * shadowLengthMultiplier;
+            effectiveLength = Mathf.Clamp(effectiveLength, minShadowLength, maxShadowLength);
+            float effectiveWidth = shadowScale.x * characterScale * shadowWidthMultiplier;
+
+            // Calculate final position using artistic offsets
+            Vector3 artisticOffset = new Vector3(shadowOffsetX, shadowOffsetY, 0) * characterScale;
+            Vector3 scaledOffset = (localOffset * characterScale) + artisticOffset;
+            
+            // We use localPosition because shadowObject is a child of the character
+            shadowRenderer.transform.localPosition = new Vector3(scaledOffset.x, scaledOffset.y, scaledOffset.z - 0.01f);
+            shadowRenderer.transform.localRotation = Quaternion.Euler(0, 0, shadowRotation + shadowRotationOffset);
+            
+            // Apply effective dimensions
+            shadowRenderer.transform.localScale = new Vector3(effectiveWidth, effectiveLength, 1f);
+
+            // Sync material properties
+            float totalShear = shadowShear + shadowSkew;
+            if (shadowMaterial != null)
+            {
+                shadowMaterial.SetColor("_BaseColor", shadowColor);
+                shadowMaterial.SetFloat("_ShadowShear", totalShear);
+                shadowMaterial.SetFloat("_ShadowTaper", shadowTaper);
+            }
+
+            // Update bounds to prevent culling when sheared
+            if (appliedShear != totalShear || appliedTaper != shadowTaper)
+            {
+                float horizontalStretch = 1f + Mathf.Abs(totalShear) + Mathf.Abs(shadowTaper);
+                shadowRenderer.localBounds = new Bounds(
+                    new Vector3(totalShear * 0.5f, 0.5f, 0f),
+                    new Vector3(horizontalStretch, 1f, 0.2f));
+                appliedShear = totalShear;
+                appliedTaper = shadowTaper;
+            }
         }
 
         private void OnDisable()
