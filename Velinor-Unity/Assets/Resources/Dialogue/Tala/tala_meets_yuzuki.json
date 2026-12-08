@@ -1,0 +1,489 @@
+{
+  "scene_id": "tala_meets_yuzuki_reunion",
+  "required_flags": [
+    "tala_unbarred_door_complete"
+  ],
+  "beats": [
+    {
+      "id": 1,
+      "type": "npc_turn",
+      "active_speaker": "Tala",
+      "display_name": "Tala",
+      "portrait_expression": "cautious",
+      "setting_description": "Tala's Room - Tala prepares for her mother's arrival",
+      "prompt": "Lioren, this is my mother.",
+      "audio_clip": "",
+      "shared_beat": "",
+      "tone_choices": [
+        {
+          "tone": "T",
+          "label": "Continue",
+          "text": "Continue",
+          "audio_clip_on_choice": "",
+          "result_text": "",
+          "show_result_in_notification": false,
+          "npc_response": "",
+          "audio_clip_on_response": "",
+          "portrait_expression_on_response": "",
+          "tone_effects": [],
+          "remnants_effects": [],
+          "system_triggers": [
+            {
+              "type": "stage_direction",
+              "data": "Tala looks away. Her usual expressiveness gives way to something more restrained in her mother's presence."
+            }
+          ],
+          "npc_portrait_expression": "restrained"
+        }
+      ],
+      "next_beat_id": 2,
+      "system_triggers": []
+    },
+    {
+      "id": 2,
+      "type": "npc_turn",
+      "active_speaker": "Yuzuki Kondo",
+      "display_name": "Tala's Mom",
+      "portrait_expression": "neutral",
+      "setting_description": "Tala's Room",
+      "prompt": "Hello, Lioren.",
+      "audio_clip": "",
+      "shared_beat": "",
+      "tone_choices": [
+        {
+          "tone": "T",
+          "label": "Continue",
+          "text": "Continue",
+          "audio_clip_on_choice": "",
+          "result_text": "",
+          "show_result_in_notification": false,
+          "npc_response": "",
+          "audio_clip_on_response": "",
+          "portrait_expression_on_response": "",
+          "tone_effects": [],
+          "remnants_effects": [],
+          "system_triggers": [],
+          "npc_portrait_expression": ""
+        }
+      ],
+      "next_beat_id": 3,
+      "system_triggers": []
+    },
+    {
+      "id": 3,
+      "type": "player_turn",
+      "active_speaker": "Lioren",
+      "display_name": "Lioren",
+      "portrait_expression": "respectful",
+      "setting_description": "Tala's Room",
+      "prompt": "Hello, Mrs... I'm sorry. How should I refer to you? I don't want to be disrespectful.",
+      "audio_clip": "",
+      "shared_beat": "",
+      "tone_choices": [
+        {
+          "tone": "T",
+          "label": "Continue",
+          "text": "Continue",
+          "audio_clip_on_choice": "",
+          "result_text": "",
+          "show_result_in_notification": false,
+          "npc_response": "",
+          "audio_clip_on_response": "",
+          "portrait_expression_on_response": "neutral",
+          "tone_effects": [],
+          "remnants_effects": [],
+          "system_triggers": [
+            {
+              "type": "stage_direction",
+              "data": "Lioren attempts a small, slightly awkward bow."
+            }
+          ],
+          "npc_portrait_expression": "neutral"
+        }
+      ],
+      "next_beat_id": 4,
+      "system_triggers": []
+    },
+    {
+      "id": 4,
+      "type": "npc_turn",
+      "active_speaker": "Yuzuki Kondo",
+      "display_name": "Kondo-san",
+      "portrait_expression": "thoughtful",
+      "setting_description": "Tala's Room - moment of branching",
+      "prompt": "Kondo-san.",
+      "audio_clip": "",
+      "shared_beat": "",
+      "tone_choices": [
+        {
+          "tone": "T",
+          "label": "Trust",
+          "text": "Kondo-san. Thank you. It's nice to meet you. Tala's told me a lot about... Well... it's nice to finally meet you.",
+          "audio_clip_on_choice": "",
+          "result_text": "",
+          "show_result_in_notification": false,
+          "npc_response": "I see.",
+          "audio_clip_on_response": "",
+          "portrait_expression_on_response": "sincere",
+          "tone_effects": [
+            {
+              "stat": "trust",
+              "delta": 0.02
+            },
+            {
+              "stat": "observation",
+              "delta": 0
+            },
+            {
+              "stat": "narrative",
+              "delta": 0
+            },
+            {
+              "stat": "empathy",
+              "delta": 0.01
+            }
+          ],
+          "remnants_effects": [
+            {
+              "target": "Tala",
+              "stat": "trust",
+              "delta": 0.02
+            }
+          ],
+          "system_triggers": [
+            {
+              "type": "stage_direction",
+              "data": "Lioren stops herself."
+            }
+          ],
+          "npc_portrait_expression": "neutral"
+        },
+        {
+          "tone": "O",
+          "label": "Observation",
+          "text": "Kondo-san. Thank you. I've been staying here with Tala.",
+          "audio_clip_on_choice": "",
+          "result_text": "",
+          "show_result_in_notification": false,
+          "npc_response": "Yes. I gathered that.",
+          "audio_clip_on_response": "",
+          "portrait_expression_on_response": "knowing",
+          "tone_effects": [
+            {
+              "stat": "trust",
+              "delta": 0
+            },
+            {
+              "stat": "observation",
+              "delta": 0.02
+            },
+            {
+              "stat": "narrative",
+              "delta": 0
+            },
+            {
+              "stat": "empathy",
+              "delta": 0
+            }
+          ],
+          "remnants_effects": [
+            {
+              "target": "Tala",
+              "stat": "nuance",
+              "delta": 0.02
+            }
+          ],
+          "system_triggers": [
+            {
+              "type": "stage_direction",
+              "data": "Lioren glances around the cramped room, suddenly conscious of the intimacy implied by that statement."
+            }
+          ],
+          "npc_portrait_expression": "knowing"
+        },
+        {
+          "tone": "N",
+          "label": "Narrative",
+          "text": "Kondo-san. Thank you. Tala helped me when I first got here. I didn't really have anywhere else to go.",
+          "audio_clip_on_choice": "",
+          "result_text": "",
+          "show_result_in_notification": false,
+          "npc_response": "That sounds like Tala.",
+          "audio_clip_on_response": "",
+          "portrait_expression_on_response": "resigned",
+          "tone_effects": [
+            {
+              "stat": "trust",
+              "delta": 0.01
+            },
+            {
+              "stat": "observation",
+              "delta": 0.01
+            },
+            {
+              "stat": "narrative",
+              "delta": 0.02
+            },
+            {
+              "stat": "empathy",
+              "delta": 0
+            }
+          ],
+          "remnants_effects": [
+            {
+              "target": "Tala",
+              "stat": "narrative",
+              "delta": 0.02
+            }
+          ],
+          "system_triggers": [
+            {
+              "type": "stage_direction",
+              "data": "Lioren glances toward Tala. Tala does not respond."
+            }
+          ],
+          "npc_portrait_expression": "resigned"
+        },
+        {
+          "tone": "E",
+          "label": "Empathy",
+          "text": "Kondo-san. Thank you. I know this is probably a little awkward.",
+          "audio_clip_on_choice": "",
+          "result_text": "",
+          "show_result_in_notification": false,
+          "npc_response": "At least we agree on something...",
+          "audio_clip_on_response": "",
+          "portrait_expression_on_response": "dry_acknowledgment",
+          "tone_effects": [
+            {
+              "stat": "trust",
+              "delta": 0.01
+            },
+            {
+              "stat": "observation",
+              "delta": 0
+            },
+            {
+              "stat": "narrative",
+              "delta": 0
+            },
+            {
+              "stat": "empathy",
+              "delta": 0.02
+            }
+          ],
+          "remnants_effects": [
+            {
+              "target": "Tala",
+              "stat": "empathy",
+              "delta": 0.02
+            }
+          ],
+          "system_triggers": [
+            {
+              "type": "stage_direction",
+              "data": "Tala looks toward Lioren."
+            }
+          ],
+          "npc_portrait_expression": "dry_acknowledgment"
+        }
+      ],
+      "next_beat_id": 5,
+      "system_triggers": []
+    },
+    {
+      "id": 5,
+      "type": "shared_beat",
+      "active_speaker": "Lioren",
+      "display_name": "Lioren",
+      "portrait_expression": "natural",
+      "setting_description": "Tala's Room",
+      "prompt": "Regardless of path chosen, the conversation moves toward the same question.",
+      "audio_clip": "",
+      "shared_beat": "shared_hunger_question",
+      "tone_choices": [
+        {
+          "tone": "T",
+          "label": "Continue",
+          "text": "Continue",
+          "audio_clip_on_choice": "",
+          "result_text": "",
+          "show_result_in_notification": false,
+          "npc_response": "Are you hungry?",
+          "audio_clip_on_response": "",
+          "portrait_expression_on_response": "natural",
+          "tone_effects": [],
+          "remnants_effects": [],
+          "system_triggers": [],
+          "npc_portrait_expression": "natural"
+        }
+      ],
+      "next_beat_id": 6,
+      "system_triggers": []
+    },
+    {
+      "id": 6,
+      "type": "event_sequence",
+      "active_speaker": "Yuzuki Kondo",
+      "display_name": "Kondo-san",
+      "portrait_expression": "resolute",
+      "setting_description": "Tala's Room",
+      "prompt": "No. Thank you.",
+      "audio_clip": "",
+      "shared_beat": "shared_response",
+      "tone_choices": [
+        {
+          "tone": "T",
+          "label": "Continue",
+          "text": "Continue",
+          "audio_clip_on_choice": "",
+          "result_text": "",
+          "show_result_in_notification": false,
+          "npc_response": "",
+          "audio_clip_on_response": "",
+          "portrait_expression_on_response": "",
+          "tone_effects": [],
+          "remnants_effects": [],
+          "system_triggers": [
+            {
+              "type": "stage_direction",
+              "data": "The 'no' lands with the finality of a gate being closed and padlocked."
+            }
+          ],
+          "npc_portrait_expression": "resolute"
+        }
+      ],
+      "next_beat_id": 7,
+      "system_triggers": []
+    },
+    {
+      "id": 7,
+      "type": "npc_turn",
+      "active_speaker": "Tala",
+      "display_name": "Tala",
+      "portrait_expression": "uncomfortable",
+      "setting_description": "Tala's Room - awkward pause",
+      "prompt": "Right. Great. Sorry, I don't have an extra chair. Would you mind...",
+      "audio_clip": "",
+      "shared_beat": "",
+      "tone_choices": [
+        {
+          "tone": "T",
+          "label": "Continue",
+          "text": "Continue",
+          "audio_clip_on_choice": "",
+          "result_text": "",
+          "show_result_in_notification": false,
+          "npc_response": "No. It's fine. I'll sit on your bed.",
+          "audio_clip_on_response": "",
+          "portrait_expression_on_response": "neutral",
+          "tone_effects": [],
+          "remnants_effects": [],
+          "system_triggers": [],
+          "npc_portrait_expression": "neutral"
+        }
+      ],
+      "next_beat_id": 8,
+      "system_triggers": []
+    },
+    {
+      "id": 8,
+      "type": "event_sequence",
+      "active_speaker": "Tala",
+      "display_name": "Tala",
+      "portrait_expression": "resigned",
+      "setting_description": "Tala's Room - settling in",
+      "prompt": "Right...Yes... go ahead.",
+      "audio_clip": "",
+      "shared_beat": "",
+      "tone_choices": [
+        {
+          "tone": "T",
+          "label": "Continue",
+          "text": "Continue",
+          "audio_clip_on_choice": "",
+          "result_text": "Yuzuki sits. The silence that follows is heavy—not entirely hostile, but weighted with years of things unsaid and things that can never be unsaid.",
+          "show_result_in_notification": true,
+          "npc_response": "",
+          "audio_clip_on_response": "",
+          "portrait_expression_on_response": "resigned",
+          "tone_effects": [],
+          "remnants_effects": [],
+          "system_triggers": [],
+          "npc_portrait_expression": "resigned"
+        }
+      ],
+      "next_beat_id": 9,
+      "system_triggers": []
+    },
+    {
+      "id": 9,
+      "type": "player_inner",
+      "active_speaker": "Lioren",
+      "display_name": "Lioren",
+      "portrait_expression": "observant",
+      "setting_description": "Tala's Room - watching the reunion",
+      "prompt": "You watch them together. Despite your words, despite the civility, the core wound between them remains visible. They are both trying. Neither knows how to do this. The room holds their effort—fragile as glass.",
+      "audio_clip": "",
+      "shared_beat": "",
+      "tone_choices": [
+        {
+          "tone": "T",
+          "label": "Reflect",
+          "text": "Some things can't be fixed. But they can be held.",
+          "audio_clip_on_choice": "",
+          "result_text": "",
+          "show_result_in_notification": false,
+          "npc_response": "",
+          "audio_clip_on_response": "",
+          "portrait_expression_on_response": "",
+          "tone_effects": [
+            {
+              "stat": "trust",
+              "delta": 0
+            },
+            {
+              "stat": "observation",
+              "delta": 0
+            },
+            {
+              "stat": "narrative",
+              "delta": 0
+            },
+            {
+              "stat": "empathy",
+              "delta": 0
+            }
+          ],
+          "remnants_effects": [],
+          "system_triggers": [
+            {
+              "type": "glyph_effect",
+              "data": [
+                "ache_resonance",
+                "3"
+              ]
+            },
+            {
+              "type": "diary_append",
+              "data": [
+                "I met Tala's mother, Yuzuki Kondo. The space between them is still sharp with old wounds—neither fully knows how to bridge the decade of silence. But they're trying. That matters. The kinship remains barbed, unresolved, but it's no longer being treated as dead. Some bonds survive by existing in the spaces between pain and love."
+              ]
+            },
+            {
+              "type": "close_dialogue"
+            },
+            {
+              "type": "set_flag",
+              "key": "tala_meets_yuzuki_complete",
+              "value": true,
+              "note": "Yuzuki encounter complete; Tala REMNANTS effects recorded"
+            }
+          ]
+        }
+      ],
+      "next_beat_id": 0,
+      "system_triggers": []
+    }
+  ]
+}

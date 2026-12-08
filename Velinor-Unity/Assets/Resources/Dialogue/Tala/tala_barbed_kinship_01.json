@@ -1,6 +1,8 @@
 {
   "scene_id": "tala_glyph_02_barbed_kinship",
-  "required_flags": ["tala_unbarred_door_complete"],
+  "required_flags": [
+    "tala_unbarred_door_complete"
+  ],
   "beats": [
     {
       "id": 1,
@@ -530,11 +532,16 @@
       "system_triggers": [
         {
           "type": "glyph_effect",
-          "data": ["ache_resonance", "3"]
+          "data": [
+            "ache_resonance",
+            "3"
+          ]
         },
         {
           "type": "diary_append",
-          "data": ["Tala's mother came to the marketplace. Their conversation was difficult—neither of them can erase what happened. But Tala learned that pain and love can exist at the same time. Her kinship with her mother remains barbed, but it's no longer something to be ashamed of."]
+          "data": [
+            "Tala's mother came to the marketplace. Their conversation was difficult—neither of them can erase what happened. But Tala learned that pain and love can exist at the same time. Her kinship with her mother remains barbed, but it's no longer something to be ashamed of."
+          ]
         },
         {
           "type": "close_dialogue"
@@ -549,4 +556,3 @@
     }
   ]
 }
-
