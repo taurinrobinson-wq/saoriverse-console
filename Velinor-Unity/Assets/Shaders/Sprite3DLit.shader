@@ -5,6 +5,7 @@ Shader "Custom/Sprite3DLit"
         [MainTexture] _MainTex("Sprite Texture", 2D) = "white" {}
         [MainColor] _Color("Tint", Color) = (1,1,1,1)
         _Cutoff("Alpha Cutoff", Range(0.0, 1.0)) = 0.5
+        [HDR] _EmissionColor("Emission Color", Color) = (0,0,0,1)
         
         [HideInInspector] _Flip ("Flip", Vector) = (1,1,1,1)
     }
@@ -63,6 +64,7 @@ Shader "Custom/Sprite3DLit"
             sampler2D _MainTex;
             float4 _MainTex_ST;
             float4 _Color;
+            float4 _EmissionColor;
             float _Cutoff;
 
             Varyings vert(Attributes input)
@@ -114,7 +116,7 @@ Shader "Custom/Sprite3DLit"
                 surfaceData.metallic = 0;
                 surfaceData.smoothness = 0;
                 surfaceData.normalTS = float3(0, 0, 1);
-                surfaceData.emission = 0;
+                surfaceData.emission = _EmissionColor.rgb;
                 surfaceData.occlusion = 1;
 
                 half4 finalColor = UniversalFragmentPBR(inputData, surfaceData);

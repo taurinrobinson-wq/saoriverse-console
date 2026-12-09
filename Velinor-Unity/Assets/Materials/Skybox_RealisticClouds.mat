@@ -13,8 +13,7 @@ Material:
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
   - _CLOUDTYPE_ALTOCUMULUS
-  m_InvalidKeywords:
-  - _ANIMATECLOUDS_ON
+  m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
@@ -27,21 +26,21 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _AnimateClouds: 1
+    - _AnimateClouds: 0
     - _CloudCoverage: 0.89
     - _CloudDensity: 0.45
     - _CloudGranularity: 0.22
     - _CloudScale: 36.7
-    - _CloudShadowOffset: 0.267
+    - _CloudShadowOffset: 0.16
     - _CloudSharpness: 0.3
     - _CloudType: 1
-    - _CloudVolumetricScale: 0.6
+    - _CloudVolumetricScale: 0.58
     - _GradientExponent: 1.05
     - _SunSharpness: 1
     - _SunSize: 0
     m_Colors:
     - _CloudColor: {r: 0.8591136, g: 0.8982594, b: 0.9245283, a: 0.92156863}
-    - _CloudShadowColor: {r: 0.1769313, g: 0.38720027, b: 0.5283019, a: 1}
+    - _CloudShadowColor: {r: 0.50146854, g: 0.53454965, b: 0.5566038, a: 1}
     - _CloudShadowDirection: {r: -1.16, g: 1.54, b: 0, a: 0}
     - _CloudSpeed: {r: 0.5, g: 0.25, b: 0, a: 0}
     - _GroundColor: {r: 0.6603774, g: 0.592886, b: 0.53889287, a: 1}

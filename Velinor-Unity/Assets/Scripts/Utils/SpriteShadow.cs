@@ -20,6 +20,8 @@ namespace Velinor.Utils
         [SerializeField] private Color shadowColor = new Color(0, 0, 0, 0.4f);
         [Tooltip("If assigned, this sprite will be used for the shadow instead of the source character's sprite.")]
         [SerializeField] private Sprite shadowSpriteOverride;
+        [SerializeField] private bool flipX = false;
+        [SerializeField] private bool flipY = false;
         [SerializeField] private Vector2 shadowScale = new Vector2(1.5f, 0.4f);
         [SerializeField] private Vector3 localOffset = new Vector3(0, -0.07f, 0.05f);
         [SerializeField] private float shadowRotation = 10f;
@@ -142,8 +144,8 @@ namespace Velinor.Utils
                 shadowRenderer.sprite = sourceRenderer.sprite;
             }
 
-            shadowRenderer.flipX = sourceRenderer.flipX;
-            shadowRenderer.flipY = sourceRenderer.flipY;
+            shadowRenderer.flipX = sourceRenderer.flipX ^ flipX;
+            shadowRenderer.flipY = sourceRenderer.flipY ^ flipY;
 
             if (shadowRenderer.sprite == null) 
                 return;
