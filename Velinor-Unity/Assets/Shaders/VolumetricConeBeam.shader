@@ -2,6 +2,9 @@ Shader "Custom/VolumetricConeBeam"
 {
     Properties
     {
+        // Dummy MainTex property for compatibility with Unity AI Assistant and other tools
+        _MainTex ("Main Texture (Unused)", 2D) = "white" {}
+        
         [HDR] _BaseColor ("Beam Color", Color) = (1, 1, 1, 0.22)
         _NearBrightness ("Near Source Brightness", Range(1, 5)) = 2.5
         _DistanceFade ("Distance Fade Power", Range(0.5, 4)) = 1.4

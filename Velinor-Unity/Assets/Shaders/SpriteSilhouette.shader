@@ -2,6 +2,9 @@ Shader "Custom/SpriteSilhouette"
 {
     Properties
     {
+        // Dummy MainTex property for compatibility with Unity AI Assistant and other tools
+        _MainTex ("Main Texture (Unused)", 2D) = "white" {}
+        
         [PerRendererData] _BaseMap ("Sprite Texture", 2D) = "white" {}
         _BaseColor ("Shadow Color", Color) = (0,0,0,0.5)
         _ShadowShear ("Shear", Float) = 0

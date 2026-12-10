@@ -1,0 +1,220 @@
+{
+  "coatRackAssembly": {
+    "totalParts": 15,
+    "stages": [
+      {
+        "stageName": "Bottom Assembly",
+        "description": "Connect all four short pipes to the six-way connector",
+        "parts": [
+          "Short_Pipe_1",
+          "Short_Pipe_2",
+          "Short_Pipe_3",
+          "Short_Pipe_4"
+        ],
+        "connections": [
+          {
+            "from": "Short_Pipe_1",
+            "to": "Six_Way_Connector",
+            "connectionPoint": "Bottom_1"
+          },
+          {
+            "from": "Short_Pipe_2",
+            "to": "Six_Way_Connector",
+            "connectionPoint": "Bottom_2"
+          },
+          {
+            "from": "Short_Pipe_3",
+            "to": "Six_Way_Connector",
+            "connectionPoint": "Bottom_3"
+          },
+          {
+            "from": "Short_Pipe_4",
+            "to": "Six_Way_Connector",
+            "connectionPoint": "Bottom_4"
+          }
+        ],
+        "stageComplete": false
+      },
+      {
+        "stageName": "Bottom Elbows",
+        "description": "Connect elbow joints to the ends of each short pipe to create the base legs",
+        "parts": [
+          "Elbow_1",
+          "Elbow_2",
+          "Elbow_3",
+          "Elbow_4"
+        ],
+        "connections": [
+          {
+            "from": "Elbow_1",
+            "to": "Short_Pipe_1",
+            "connectionPoint": "End"
+          },
+          {
+            "from": "Elbow_2",
+            "to": "Short_Pipe_2",
+            "connectionPoint": "End"
+          },
+          {
+            "from": "Elbow_3",
+            "to": "Short_Pipe_3",
+            "connectionPoint": "End"
+          },
+          {
+            "from": "Elbow_4",
+            "to": "Short_Pipe_4",
+            "connectionPoint": "End"
+          }
+        ],
+        "stageComplete": false,
+        "stageDependencies": ["Bottom Assembly"]
+      },
+      {
+        "stageName": "Top Assembly",
+        "description": "Build the top assembly with medium pipes, T-connector, and elbow joints",
+        "parts": [
+          "Medium_Pipe_1",
+          "Medium_Pipe_2",
+          "T_Connector",
+          "Elbow_5",
+          "Elbow_6"
+        ],
+        "connections": [
+          {
+            "from": "Medium_Pipe_1",
+            "to": "T_Connector",
+            "connectionPoint": "Left"
+          },
+          {
+            "from": "Medium_Pipe_2",
+            "to": "T_Connector",
+            "connectionPoint": "Right"
+          },
+          {
+            "from": "Elbow_5",
+            "to": "Medium_Pipe_1",
+            "connectionPoint": "End"
+          },
+          {
+            "from": "Elbow_6",
+            "to": "Medium_Pipe_2",
+            "connectionPoint": "End"
+          }
+        ],
+        "stageComplete": false
+      },
+      {
+        "stageName": "Long Pipe Assembly",
+        "description": "Connect the long vertical pipe to complete the coat rack structure",
+        "parts": [
+          "Long_Pipe"
+        ],
+        "connections": [
+          {
+            "from": "Long_Pipe",
+            "to": "T_Connector",
+            "connectionPoint": "Center"
+          }
+        ],
+        "stageComplete": false,
+        "stageDependencies": ["Top Assembly"]
+      }
+    ],
+    "partsList": {
+      "shortPipes": {
+        "count": 4,
+        "ids": [
+          "Short_Pipe_1",
+          "Short_Pipe_2",
+          "Short_Pipe_3",
+          "Short_Pipe_4"
+        ]
+      },
+      "elbowJoints": {
+        "count": 6,
+        "ids": [
+          "Elbow_1",
+          "Elbow_2",
+          "Elbow_3",
+          "Elbow_4",
+          "Elbow_5",
+          "Elbow_6"
+        ]
+      },
+      "connectors": {
+        "count": 2,
+        "ids": [
+          "Six_Way_Connector",
+          "T_Connector"
+        ]
+      },
+      "mediumPipes": {
+        "count": 2,
+        "ids": [
+          "Medium_Pipe_1",
+          "Medium_Pipe_2"
+        ]
+      },
+      "longPipes": {
+        "count": 1,
+        "ids": [
+          "Long_Pipe"
+        ]
+      }
+    },
+    "assemblyFlow": {
+      "step1": "Player approaches right side of TalasRoom",
+      "step2": "Proximity trigger shows 'Press E to use Assembler'",
+      "step3": "Assembly UI opens showing tabletop grid with 15 parts",
+      "step4": "Player selects parts one by one, clicks Attach",
+      "step5": "Animation shows part screwing/threading into connection point",
+      "step6": "Process repeats through 4 stages until all parts connected",
+      "step7": "Placement mode activated - mouse positioning interface",
+      "step8": "Player clicks to position, confirms placement",
+      "step9": "Coat rack becomes interactable in scene",
+      "step10": "Player can now hang/wear coat using E key"
+    },
+    "coatPersistence": {
+      "states": [
+        {
+          "state": "Worn",
+          "description": "Coat visible on player character",
+          "playerCoatVisible": true,
+          "rackCoatVisible": false
+        },
+        {
+          "state": "Hung",
+          "description": "Coat on rack, removed from player",
+          "playerCoatVisible": false,
+          "rackCoatVisible": true
+        }
+      ],
+      "persistenceMethod": "Stored in ProfileData as game flag: 'player_coat_hung'",
+      "scope": "Persists across all scenes and save/load cycles",
+      "interactionPrompts": {
+        "whenWorn": "Press E to hang up coat",
+        "whenHung": "Press E to wear coat"
+      }
+    },
+    "uiHighlighting": {
+      "selectionState": {
+        "color": "Yellow",
+        "glowIntensity": 2.0,
+        "lightActive": true,
+        "meaning": "Part is selected and ready for attachment"
+      },
+      "attachmentTargetState": {
+        "color": "Cyan",
+        "glowIntensity": 3.0,
+        "lightActive": true,
+        "meaning": "This part is a valid connection target"
+      },
+      "defaultState": {
+        "color": "None",
+        "glowIntensity": 0.0,
+        "lightActive": false,
+        "meaning": "Part is inactive"
+      }
+    }
+  }
+}

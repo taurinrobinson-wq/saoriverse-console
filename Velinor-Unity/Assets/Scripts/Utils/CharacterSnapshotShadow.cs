@@ -54,7 +54,7 @@ namespace Velinor.Utils
         private Sprite geometrySprite;
         private float appliedShear = float.NaN;
         private float appliedTaper = float.NaN;
-        private SkinnedMeshRenderer[] captureRenderers;
+        private Renderer[] captureRenderers;
 
         private void OnEnable() { Setup(); }
         private void OnDisable() { Cleanup(); }
@@ -96,7 +96,7 @@ namespace Velinor.Utils
         private void Setup()
         {
             Cleanup();
-            captureRenderers = GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            captureRenderers = GetComponentsInChildren<Renderer>(true);
             
             // 1. Create Capture Camera (Detached from character to avoid rotation/scale artifacts)
             GameObject camGo = new GameObject("ShadowCaptureCam_Internal_" + gameObject.name);

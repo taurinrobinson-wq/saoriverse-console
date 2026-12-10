@@ -2,6 +2,11 @@ Shader "Custom/Skybox_MovingClouds"
 {
     Properties
     {
+        // Dummy MainTex property for compatibility with Unity AI Assistant and other tools
+        // that expect materials to have a _MainTex property. This shader uses procedural
+        // noise instead of textures, so this property is unused but required for compatibility.
+        _MainTex ("Main Texture (Unused)", 2D) = "white" {}
+        
         [Header(Sky Colors)]
         _SkyColor ("Sky Color", Color) = (0.1, 0.3, 0.7, 1)
         _HorizonColor ("Horizon Color", Color) = (0.6, 0.8, 1.0, 1)

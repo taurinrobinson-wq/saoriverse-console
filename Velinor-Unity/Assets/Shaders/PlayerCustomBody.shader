@@ -4,6 +4,9 @@ Shader "Custom/PlayerBodyHeightMask"
 {
     Properties
     {
+        // Dummy MainTex property for compatibility with Unity AI Assistant and other tools
+        _MainTex ("Main Texture (Unused)", 2D) = "white" {}
+        
         _SkinColor("Skin Color", Color) = (0.8, 0.6, 0.5, 1)
         _ClothColor("Cloth Color", Color) = (0.2, 0.2, 0.2, 1)
         _HeadThreshold("Head Height Threshold", Float) = 1.5
