@@ -271,7 +271,10 @@ public class ScreenSequenceController : MonoBehaviour
         // Teleport to MachinesCave_01 variant
         if (!string.IsNullOrEmpty(teleportSceneName))
         {
-            UnityEngine.SceneManagement.SceneManager.LoadScene(teleportSceneName);
+            LoadingOptimizer.Boost();
+            AsyncOperation op = UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(teleportSceneName);
+            yield return op;
+            LoadingOptimizer.Restore();
         }
         
         Debug.Log($"[Screen Sequence {sequenceStageID}] Sequence complete, teleporting to {teleportSceneName}");
