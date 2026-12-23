@@ -1,29 +1,20 @@
 using UnityEngine;
 using System.Collections;
-using Velinor.Core;
 using Velinor.Management;
 
 namespace Velinor.Scenes
 {
     public class MachinesCaveIntroController : MonoBehaviour
     {
-        [Header("Audio")]
-        [SerializeField] private AudioClip openClip;
-        [SerializeField] private AudioClip closeClip;
-        [SerializeField] private float closeDelay = 1.2f;
-        [SerializeField] private float audioVolume = 1.0f;
-
         [Header("Mind Log")]
         [SerializeField] private MindLogAsset logToTrigger;
-        [SerializeField] private float logTriggerDelay = 0.5f;
+        [SerializeField] private float logTriggerDelay = 2.7f;
         [SerializeField] private bool unlockCodexOnTrigger = true;
 
         [Header("Visuals")]
         [SerializeField] private DayNightController dayNightController;
         [SerializeField] private GameObject effectsManager;
         [SerializeField] private float transitionDuration = 3.0f;
-
-        private AudioSource audioSource;
 
         private void Start()
         {
@@ -33,56 +24,26 @@ namespace Velinor.Scenes
             if (dayNightController != null) dayNightController.timeOfDay = 1f;
             if (effectsManager != null) effectsManager.SetActive(false);
 
-            // Ensure we have a clean AudioSource
-            audioSource = GetComponent<AudioSource>();
-            if (audioSource == null) audioSource = gameObject.AddComponent<AudioSource>();
-            
-            audioSource.playOnAwake = false;
-            audioSource.spatialBlend = 0f; // 2D
-            audioSource.volume = audioVolume;
-            audioSource.mute = false;
-
             StartCoroutine(IntroSequence());
         }
 
         private IEnumerator IntroSequence()
         {
-            // 1. Play Open Sound
-            if (openClip != null)
-            {
-                audioSource.PlayOneShot(openClip);
-                Debug.Log($"[Intro] Playing Open sound: {openClip.name}");
-            }
-            else
-            {
-                Debug.LogWarning("[Intro] Open clip is missing!");
-            }
+            // Audio (cave door open/close) is now handled by SceneAudioController
+            // This controller focuses on Mind Log triggers and visual transitions
+            
+            // Wait for door sound to finish playing (~2.7s for cave door open + close)
+            yield return new WaitForSecondsRealtime(logTriggerDelay);
 
-            // 2. Delay before closing sound and transition
-            yield return new WaitForSecondsRealtime(closeDelay);
+            // Trigger Mind Log
+            yield return StartCoroutine(TriggerMindLog());
 
-            // 3. Play Close Sound
-            if (closeClip != null)
-            {
-                audioSource.PlayOneShot(closeClip);
-                Debug.Log($"[Intro] Playing Close sound: {closeClip.name}");
-            }
-            else
-            {
-                Debug.LogWarning("[Intro] Close clip is missing!");
-            }
-
-            // 4. Trigger Mind Log (slightly after close)
-            StartCoroutine(TriggerMindLog());
-
-            // 5. Visual Transition (1 to 0)
+            // Visual Transition (1 to 0)
             yield return StartCoroutine(VisualTransition());
         }
 
         private IEnumerator TriggerMindLog()
         {
-            yield return new WaitForSecondsRealtime(logTriggerDelay);
-
             if (logToTrigger != null && logToTrigger.IsValid())
             {
                 // Ensure Codex is unlocked so the entry is visible
@@ -105,6 +66,7 @@ namespace Velinor.Scenes
             {
                 Debug.LogWarning("[Intro] Mind Log asset missing or invalid!");
             }
+            yield return null;
         }
 
         private IEnumerator VisualTransition()
