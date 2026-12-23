@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.InputSystem;
 using Velinor.Inventory;
 using Velinor.Economy;
 
@@ -86,7 +87,21 @@ namespace Velinor.UI
                 root.SetActive(false);
                 ownedEventSystem = root.AddComponent<UnityEngine.EventSystems.EventSystem>();
                 var module = root.AddComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
-                module.AssignDefaultActions();
+                
+                // Try to find and assign VelinorInputActions (should be pre-configured in UI_Canvas prefab)
+                var inputActionsAsset = Resources.Load<InputActionAsset>("VelinorInputActions");
+                if (inputActionsAsset != null)
+                {
+                    module.actionsAsset = inputActionsAsset;
+                    Debug.Log("[InventoryUIBootstrap] Assigned VelinorInputActions to InputSystemUIInputModule");
+                }
+                else
+                {
+                    // Fallback: create default actions only if VelinorInputActions is not found
+                    Debug.LogWarning("[InventoryUIBootstrap] VelinorInputActions not found. Using default input actions (slower at runtime).");
+                    module.AssignDefaultActions();
+                }
+                
                 DontDestroyOnLoad(root);
             }
             ownedEventSystem.gameObject.SetActive(true);
