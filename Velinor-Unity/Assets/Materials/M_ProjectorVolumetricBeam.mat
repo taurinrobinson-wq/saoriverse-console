@@ -22,7 +22,11 @@ Material:
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
-    m_TexEnvs: []
+    m_TexEnvs:
+    - _MainTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
     - _CoreGlow: 0.35
@@ -31,6 +35,6 @@ Material:
     - _EdgeSoftness: 1.1
     - _NearBrightness: 2.6
     m_Colors:
-    - _BaseColor: {r: 1, g: 0.4388368, b: 0.337, a: 0.25}
+    - _BaseColor: {r: 1, g: 0.4897552, b: 0.337, a: 0.25}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

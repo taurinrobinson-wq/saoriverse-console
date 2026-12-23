@@ -1,7 +1,12 @@
 ﻿<Solution>
   <Project Path="Assembly-CSharp.csproj" />
+  <Project Path="spine-unity-editor.csproj" />
+  <Project Path="spine-unity.csproj" />
+  <Project Path="spine-csharp.csproj" />
+  <Project Path="spine-unity-examples.csproj" />
   <Project Path="Assembly-CSharp-Editor.csproj" />
   <Project Path="soupday.cc3_unity_tools.editor.csproj" />
+  <Project Path="spine-unity-examples-editor.csproj" />
   <Project Path="UnityTechnologies.ParticlePack.Editor.csproj" />
   <Project Path="Unity.StarterAssets.Editor.csproj" />
   <Project Path="Unity.StarterAssets.csproj" />

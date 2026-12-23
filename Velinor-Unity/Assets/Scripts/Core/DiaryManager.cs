@@ -48,7 +48,7 @@ public class DiaryManager : MonoBehaviour
         NotificationPanelController notificationPanel = FindAnyObjectByType<NotificationPanelController>();
         if (notificationPanel != null)
         {
-            notificationPanel.ShowNotification("Diary updated. Press N to view diary", duration: 4f);
+            notificationPanel.ShowNotification("Mind Log updated. Press C to view", duration: 4f);
             Debug.Log("[DiaryManager] Notification shown");
         }
         else

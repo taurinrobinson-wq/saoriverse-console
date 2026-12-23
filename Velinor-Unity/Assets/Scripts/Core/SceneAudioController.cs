@@ -1,69 +1,97 @@
 using Velinor.Core;
 using UnityEngine;
+using System.Collections.Generic;
 
 namespace Velinor.Scenes
 {
     /// <summary>
-    /// SceneAudioController - Attach to a game object in any scene to control audio behavior
+    /// SceneAudioController - Flexible, list-based audio configuration per scene
     /// 
-    /// This component demonstrates the recommended pattern for handling persistent audio
-    /// across scene transitions. Use this as a template for your scene-specific audio logic.
+    /// Single Authoritative Entry Point:
+    /// - OnEnable() calls AudioManager.OnIncomingSceneConfig() when scene loads
+    /// - AudioManager evaluates transitions (Continue/Replace/Stop) based on trackId, clip, persist flags
+    /// - No competing fade operations from OnDisable or other lifecycle events
+    /// 
+    /// Features:
+    /// - Flexible List<AudioEntry> for music, ambience, and environmental sounds
+    /// - Flexible List<OneShotEntry> for scene-specific audio cues
+    /// - Stable trackIds for continuity across scenes
+    /// - Per-entry volume, pitch, loop, persist, fade duration, and routing controls
+    /// - Support for AudioMixer groups (optional)
+    /// 
+    /// Backward Compatibility:
+    /// - CaveDoorSequencer and other event-driven systems unchanged
+    /// - Existing SettingsManager.SetMusicVolume() calls preserved
     /// </summary>
     public class SceneAudioController : MonoBehaviour
     {
-        [SerializeField] private AudioClip sceneAmbientMusic;
-        [SerializeField] private bool forceMusicChange = false;
-        [SerializeField] private bool stopMusicOnEntry = false;
-        [SerializeField] private float fadeOutDuration = 1.5f;
+        [Header("Scene Audio Configuration")]
+        [SerializeField] private List<AudioManager.AudioEntry> audioEntries = new();
+        [SerializeField] private List<AudioManager.OneShotEntry> oneShotEntries = new();
+
         [SerializeField] private string sceneName = "";
 
-        private void Start()
-        {
-            if (string.IsNullOrEmpty(sceneName))
-                sceneName = gameObject.scene.name;
+        // Legacy fields (for backward compatibility with CaveDoorSequencer pattern)
+        [Header("Legacy Fallback")]
+        [SerializeField] private AudioSource sfxAudioSource;
 
-            // Handle music for this scene
-            HandleSceneAudio();
+        private void OnEnable()
+        {
+            // Single authoritative entry point: notify AudioManager of incoming config
+            if (AudioManager.Instance != null)
+            {
+                if (string.IsNullOrEmpty(sceneName))
+                    sceneName = gameObject.scene.name;
+
+                Debug.Log($"🎵 [{sceneName}] SceneAudioController.OnEnable() → Sending config to AudioManager");
+                AudioManager.Instance.OnIncomingSceneConfig(audioEntries, oneShotEntries);
+            }
+            else
+            {
+                Debug.LogError($"🎵 [{sceneName}] AudioManager.Instance is null!");
+            }
         }
 
-        private void HandleSceneAudio()
+        /// <summary>
+        /// Play a one-shot SFX using AudioManager's pooled sources
+        /// Used by event-driven systems (e.g., CaveDoorSequencer)
+        /// </summary>
+        public void PlayOneShotSFX(AudioClip clip, float volume = 1f)
         {
-            // Option 1: Silence this scene
-            if (stopMusicOnEntry)
+            if (clip == null)
             {
-                AudioManager.Instance.StopMusic(fadeOutDuration);
-                Debug.Log($"🎵 [{sceneName}] Stopping music");
+                Debug.LogWarning($"🎵 [{sceneName}] Cannot play null audio clip");
                 return;
             }
 
-            // Option 2: Continue existing music from previous scene
-            if (AudioManager.Instance.IsMusicContinuing() && !forceMusicChange)
+            if (AudioManager.Instance != null)
             {
-                Debug.Log($"🎵 [{sceneName}] Continuing music from previous scene");
-                return;
+                AudioManager.Instance.PlayOneShot(clip, volume);
+                Debug.Log($"🎵 [{sceneName}] Playing one-shot SFX: {clip.name}");
             }
-
-            // Option 3: Play this scene's music
-            if (sceneAmbientMusic != null)
+            else
             {
-                if (AudioManager.Instance.IsPlaying())
+                // Fallback: use legacy sfxAudioSource if available
+                if (sfxAudioSource == null)
+                    sfxAudioSource = GetComponent<AudioSource>();
+
+                if (sfxAudioSource != null)
                 {
-                    // Smooth transition to new track
-                    AudioManager.Instance.CrossfadeToTrack(sceneAmbientMusic, $"{sceneName} Ambience");
-                    Debug.Log($"🎵 [{sceneName}] Crossfading to scene music");
+                    sfxAudioSource.PlayOneShot(clip, volume);
+                    Debug.Log($"🎵 [{sceneName}] Playing one-shot (fallback): {clip.name}");
                 }
                 else
                 {
-                    // No music playing, start immediately
-                    AudioManager.Instance.PlayMusicTrack(sceneAmbientMusic, $"{sceneName} Ambience");
-                    Debug.Log($"🎵 [{sceneName}] Starting scene music");
+                    Debug.LogWarning($"🎵 [{sceneName}] No fallback AudioSource available for one-shot playback");
                 }
             }
         }
 
         /// <summary>
-        /// Public method to override music mid-scene
+        /// Legacy public methods for backward compatibility
+        /// These methods wrap the new system while maintaining old API signatures
         /// </summary>
+
         public void ChangeSceneMusic(AudioClip newClip, string trackName = "")
         {
             if (newClip == null)
@@ -72,31 +100,32 @@ namespace Velinor.Scenes
                 return;
             }
 
-            AudioManager.Instance.CrossfadeToTrack(newClip, trackName);
+            // Create a temporary entry and push to AudioManager
+            if (AudioManager.Instance != null)
+            {
+                AudioManager.Instance.CrossfadeToTrack(newClip, trackName);
+            }
         }
 
-        /// <summary>
-        /// Fade out and stop music
-        /// </summary>
         public void FadeOutMusic(float duration = 1.5f)
         {
-            AudioManager.Instance.StopMusic(duration);
+            if (AudioManager.Instance != null)
+            {
+                AudioManager.Instance.StopMusic(duration);
+            }
         }
 
-        /// <summary>
-        /// Immediately stop music
-        /// </summary>
         public void StopMusic()
         {
-            AudioManager.Instance.StopMusic(0);
+            if (AudioManager.Instance != null)
+            {
+                AudioManager.Instance.StopMusic(0);
+            }
         }
 
-        /// <summary>
-        /// Check if music from previous scene is still playing
-        /// </summary>
         public bool IsBackgroundMusicPlaying()
         {
-            return AudioManager.Instance.IsMusicContinuing();
+            return AudioManager.Instance != null && AudioManager.Instance.IsMusicContinuing();
         }
     }
 }

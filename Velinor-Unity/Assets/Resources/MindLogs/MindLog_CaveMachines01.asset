@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed07954f801deb244bb2a8d4b59b6c19, type: 3}
+  m_Name: MindLog_CaveMachines01
+  m_EditorClassIdentifier: Assembly-CSharp::Velinor.Core.MindLogAsset
+  logID: triglyph_cave_entry
+  displayName: CaveMachines_01
+  icon: {fileID: 21300000, guid: f0d5f449047621f49baf4a4e5d217dfa, type: 3}
+  summaryText: "Strange Cave\t"
+  fullText: Looks like I'm stuck in this cave for now. What are these strange machines
+  combineTags:
+  - cave
+  - stuck
+  - strange
+  - machines

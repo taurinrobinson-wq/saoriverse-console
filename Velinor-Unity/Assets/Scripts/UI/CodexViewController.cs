@@ -142,9 +142,16 @@ public class CodexViewController : MonoBehaviour
         // Initialize CanvasGroups on all containers and set them to invisible by default
         InitializeContainerVisibility();
         
-        // CRITICAL: Lock the Codex by default - it should only be accessible after Saori gives it
-        MindLogPersistence.LockCodex();
-        Debug.Log("[CodexViewController] Codex LOCKED at start - player must obtain it from Saori");
+        // ONLY lock if not already unlocked via GameFlags/Persistence
+        if (!MindLogPersistence.IsCodexUnlocked())
+        {
+            MindLogPersistence.LockCodex();
+            Debug.Log("[CodexViewController] Codex LOCKED at start - player must obtain it from Saori");
+        }
+        else
+        {
+            Debug.Log("[CodexViewController] Codex already UNLOCKED - preserving access");
+        }
 
         // If Codex is locked, don't show any views at all - entire UI should be hidden
         if (!MindLogPersistence.IsCodexUnlocked())

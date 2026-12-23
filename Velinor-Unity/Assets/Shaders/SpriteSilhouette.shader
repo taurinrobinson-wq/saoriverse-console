@@ -2,10 +2,7 @@ Shader "Custom/SpriteSilhouette"
 {
     Properties
     {
-        // Dummy MainTex property for compatibility with Unity AI Assistant and other tools
-        _MainTex ("Main Texture (Unused)", 2D) = "white" {}
-        
-        [PerRendererData] _BaseMap ("Sprite Texture", 2D) = "white" {}
+        [PerRendererData] _MainTex ("Sprite Texture", 2D) = "white" {}
         _BaseColor ("Shadow Color", Color) = (0,0,0,0.5)
         _ShadowShear ("Shear", Float) = 0
         _ShadowTaper ("Taper", Float) = 0
@@ -45,8 +42,8 @@ Shader "Custom/SpriteSilhouette"
                 float4 color        : COLOR;
             };
 
-            TEXTURE2D(_BaseMap);
-            SAMPLER(sampler_BaseMap);
+            TEXTURE2D(_MainTex);
+            SAMPLER(sampler_MainTex);
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseColor;
@@ -72,7 +69,7 @@ Shader "Custom/SpriteSilhouette"
 
             float4 frag(Varyings input) : SV_Target
             {
-                float4 texColor = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv);
+                float4 texColor = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv);
                 // Silhouette: Use alpha from texture, color from material
                 float4 finalColor = _BaseColor;
                 finalColor.a *= texColor.a * input.color.a;

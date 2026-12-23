@@ -10,7 +10,6 @@ namespace Velinor.Editor
     {
         private CharacterBoneController controller;
         private Vector2 scrollPosition;
-        private string expandedGroup = "";
         private bool showGroupHeaders = true;
         private bool showResetButtons = true;
 

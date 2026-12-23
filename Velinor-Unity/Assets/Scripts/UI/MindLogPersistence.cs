@@ -120,12 +120,28 @@ public class MindLogPersistence : MonoBehaviour
     }
 
     /// <summary>
-    /// Unlocks the Codex to open to Mind Logs view
+    /// Unlocks the Codex to open to Mind Logs view.
+    /// Persists across scenes via GameFlags.
     /// </summary>
     public static void UnlockCodex()
     {
-        // This is no longer needed - user controls unlock manually
-        Debug.Log("[MindLogPersistence] UnlockCodex called (user controls unlock state)");
+        isCodexUnlocked = true;
+        GameFlags.Set("codex_unlocked", true);
+        Debug.Log("[MindLogPersistence] Codex UNLOCKED - player can now access it (persisted to GameFlags)");
+
+        // Restore CodexPanel interactivity if it exists in the current scene
+        GameObject codexPanel = GameObject.Find("UI_Canvas/CodexPanel");
+        if (codexPanel != null)
+        {
+            CanvasGroup cg = codexPanel.GetComponent<CanvasGroup>();
+            if (cg != null)
+            {
+                // Note: Keep alpha at current value (likely 0) until toggled by player
+                cg.interactable = true;
+                cg.blocksRaycasts = true;
+                Debug.Log("[MindLogPersistence] CodexPanel configured for interaction (Unlocked)");
+            }
+        }
     }
 
     /// <summary>

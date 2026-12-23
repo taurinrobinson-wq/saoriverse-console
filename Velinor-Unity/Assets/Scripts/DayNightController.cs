@@ -94,7 +94,7 @@ public class DayNightController : MonoBehaviour
     [ContextMenu("Auto Find Assets")]
     public void AutoFindAssets()
     {
-        var allLights = FindObjectsByType<Light>(FindObjectsSortMode.None);
+        var allLights = FindObjectsByType<Light>();
         List<Light> dirList = new List<Light>();
         List<DrivenLightData> drivenList = new List<DrivenLightData>();
 
