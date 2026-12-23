@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections;
+using Velinor.Core;
 using Velinor.Management;
 
 namespace Velinor.Scenes
