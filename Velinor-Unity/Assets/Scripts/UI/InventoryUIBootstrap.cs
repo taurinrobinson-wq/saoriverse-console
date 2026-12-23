@@ -48,6 +48,23 @@ namespace Velinor.UI
 
         private void EnsureEventSystem()
         {
+            // Clean up stale reference if our owned EventSystem was destroyed
+            if (ownedEventSystem != null)
+            {
+                try
+                {
+                    // Try to access the gameObject - if it's destroyed, this will fail
+                    if (ownedEventSystem.gameObject == null)
+                    {
+                        ownedEventSystem = null;
+                    }
+                }
+                catch
+                {
+                    ownedEventSystem = null;
+                }
+            }
+
             // Prefer a scene-owned EventSystem; never disable or delete it.
             UnityEngine.EventSystems.EventSystem sceneSystem = null;
             foreach (var candidate in FindObjectsByType<UnityEngine.EventSystems.EventSystem>(FindObjectsInactive.Exclude))
