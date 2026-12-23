@@ -18,13 +18,16 @@ namespace Velinor.Persistence
 
             Debug.Log("[PersistenceBootstrap] Direct scene play detected. Initializing persistent systems...");
 
+            // AudioManager must be created FIRST because SettingsManager.Awake() -> LoadSettings() -> ApplySettings()
+            // calls AudioManager.Instance before anything else is initialized
+            if (AudioManager.Instance == null) CreateManager("AudioManager", typeof(AudioManager));
+
             EnsureManager<SettingsManager>("SettingsManager");
             EnsureManager<MetaProgressManager>("MetaProgressManager");
             EnsureManager<ProfileManager>("ProfileManager");
             EnsureManager<SaveCoordinator>("SaveCoordinator");
 
             // Subsystems
-            if (AudioManager.Instance == null) CreateManager("AudioManager");
             if (GlobalStateManager.Instance == null) CreateManager("GlobalStateManager");
             if (DiaryManager.Instance == null) CreateManager("DiaryManager");
             if (CurrencySystem.Instance == null) CreateManager("CurrencySystem");
