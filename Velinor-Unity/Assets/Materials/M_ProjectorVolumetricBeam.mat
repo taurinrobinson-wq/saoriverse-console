@@ -35,6 +35,6 @@ Material:
     - _EdgeSoftness: 1.1
     - _NearBrightness: 2.6
     m_Colors:
-    - _BaseColor: {r: 1, g: 0.4897552, b: 0.337, a: 0.25}
+    - _BaseColor: {r: 0.9310437, g: 0.337, b: 1, a: 0.25}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

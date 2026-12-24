@@ -1,0 +1,187 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1449854626057536521
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6799826349627787860}
+  - component: {fileID: 6107648085425066639}
+  - component: {fileID: 4613514520377866301}
+  - component: {fileID: 645587742525399642}
+  m_Layer: 0
+  m_Name: SceneManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6799826349627787860
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1449854626057536521}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 4.6364, y: -1.937, z: 100}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 7754153965883336361}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6107648085425066639
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1449854626057536521}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8c6b6391d455d047b744ddeb6759d8d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SceneTransitionManager
+  fadeCanvas: {fileID: 0}
+  fadeDuration: 0.5
+--- !u!114 &4613514520377866301
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1449854626057536521}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d70a57f0cef3ad4aaff0a922f44dca3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SceneSpawnManager
+  defaultSpawnID: Default
+--- !u!114 &645587742525399642
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1449854626057536521}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c93bf87c143bfa479972c904018a00f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Velinor.Scenes::SceneAudioController
+  audioEntries:
+  - trackId: music_cave
+    displayName: MachinesCave_Music
+    audioClip: {fileID: 8300000, guid: 72d0ba34763530c459cc373327be817b, type: 3}
+    volume: 0.12
+    pitch: 1
+    loop: 1
+    priority: 128
+    stereoPan: 0
+    spatialBlend: 0
+    category: 0
+    mixerGroup: {fileID: 0}
+    persist: 1
+    fadeInDuration: 0
+    fadeOutDuration: 2
+  - trackId: machine_fx
+    displayName: Machine_SFX
+    audioClip: {fileID: 8300000, guid: f09cb7c21f5a8af438c8e4f06cd255ad, type: 3}
+    volume: 0.22
+    pitch: 1
+    loop: 1
+    priority: 128
+    stereoPan: 0
+    spatialBlend: 0
+    category: 1
+    mixerGroup: {fileID: 0}
+    persist: 1
+    fadeInDuration: 0
+    fadeOutDuration: 2
+  - trackId: cave_noise
+    displayName: Cave_BG
+    audioClip: {fileID: 8300000, guid: dbfbd253fe1858f4285506ded4f550bf, type: 3}
+    volume: 0.44
+    pitch: 1
+    loop: 1
+    priority: 128
+    stereoPan: 0
+    spatialBlend: 0
+    category: 1
+    mixerGroup: {fileID: 0}
+    persist: 1
+    fadeInDuration: 0
+    fadeOutDuration: 2
+  oneShotEntries:
+  - displayName: cave_door
+    audioClip: {fileID: 8300000, guid: 9165643534b694747b53c785974f75ef, type: 3}
+    volume: 0.72
+    priority: 128
+    triggerOnStart: 1
+    mixerGroup: {fileID: 0}
+  sceneName: MachinesCave_01
+  sfxAudioSource: {fileID: 0}
+--- !u!1 &6025586695959252530
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7754153965883336361}
+  - component: {fileID: 8387131937850363311}
+  m_Layer: 0
+  m_Name: AudioManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7754153965883336361
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6025586695959252530}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -4.79612, y: 2.86672, z: -100.17523}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6799826349627787860}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8387131937850363311
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6025586695959252530}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 861027fcdaa14ad4f85120d8bb1738c6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Velinor.Core.AudioManager
+  musicSource: {fileID: 0}
+  currentTrack: {fileID: 0}
+  musicVolume: 0.7
+  autoLoopMusic: 1
+  crossfadeDuration: 2
+  persistAcrossScenes: 1
+  glassHorizonClip: {fileID: 0}
+  strangeSerenitySfxClip: {fileID: 0}
+  intoTheCodexClip: {fileID: 0}
+  travelingAlongClip: {fileID: 0}
+  sorrowWalksClip: {fileID: 0}
+  simpleClip: {fileID: 0}
+  ambienceClip: {fileID: 0}
+  velinorFadesSfxClip: {fileID: 0}
+  audioMixer: {fileID: 0}

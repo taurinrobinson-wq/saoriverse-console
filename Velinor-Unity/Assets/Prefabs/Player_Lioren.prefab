@@ -107,6 +107,7 @@ GameObject:
   - component: {fileID: 367671759877258018}
   - component: {fileID: 4341347952601612456}
   - component: {fileID: 2299305690286721873}
+  - component: {fileID: 1644705006385915999}
   m_Layer: 3
   m_Name: Player_Lioren
   m_TagString: Player
@@ -268,6 +269,14 @@ MonoBehaviour:
   shadowShear: 0
   shadowTaper: 0
   shadowBlur: 0.015
+  shadowLengthMultiplier: 1
+  shadowWidthMultiplier: 1
+  shadowOffsetX: 0
+  shadowOffsetY: 0
+  shadowRotationOffset: 0
+  shadowSkew: 0
+  minShadowLength: 0.1
+  maxShadowLength: 5
   resolution: 512
   silhouetteShader: {fileID: 4800000, guid: 32432e036a529ba4a833e1672066080e, type: 3}
 --- !u!114 &2299305690286721873
@@ -287,6 +296,33 @@ MonoBehaviour:
   smoothTime: 8
   lightResponseStrength: 0.4
   falloffPower: 2
+--- !u!114 &1644705006385915999
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2959216047791018657}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea71e2769fe745f4e8e5b58547ba37a2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Velinor.Utils.VelinorBlink
+  leftUpperEyelid: {fileID: 6341768206426299039}
+  rightUpperEyelid: {fileID: 3676962273651202097}
+  leftLowerEyelid: {fileID: 4495768482309361805}
+  rightLowerEyelid: {fileID: 8413370915314364049}
+  closingDuration: 0.07
+  closedDuration: 0.03
+  openingDuration: 0.12
+  minWaitBetweenBlinks: 2.5
+  maxWaitBetweenBlinks: 4.5
+  upperBlinkRotation: -30
+  lowerBlinkRotation: 6
+  enableBlinking: 1
+  blinkWeight: 1
+  autoDetectBonesOnStart: 1
+  debugMode: 0
 --- !u!1001 &6313383246232883705
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1148,8 +1184,28 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 020f04bec04f2b741b557df76499b34b, type: 3}
+--- !u!4 &3676962273651202097 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -1974101487484991032, guid: 020f04bec04f2b741b557df76499b34b, type: 3}
+  m_PrefabInstance: {fileID: 6313383246232883705}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &4495768482309361805 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -1587086753348501132, guid: 020f04bec04f2b741b557df76499b34b, type: 3}
+  m_PrefabInstance: {fileID: 6313383246232883705}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &5771114302457017874 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 020f04bec04f2b741b557df76499b34b, type: 3}
+  m_PrefabInstance: {fileID: 6313383246232883705}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &6341768206426299039 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1125855968211159910, guid: 020f04bec04f2b741b557df76499b34b, type: 3}
+  m_PrefabInstance: {fileID: 6313383246232883705}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &8413370915314364049 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -6674360102550012056, guid: 020f04bec04f2b741b557df76499b34b, type: 3}
   m_PrefabInstance: {fileID: 6313383246232883705}
   m_PrefabAsset: {fileID: 0}
