@@ -43,6 +43,7 @@ Thumbs.db
 
 # Generated Assets
 /GeneratedAssets/
+/Assets/AI Toolkit/Temp/
 
 # Large Asset Packs (can be re-downloaded)
 /Assets/Modular Sci-Fi Generator Kit/
