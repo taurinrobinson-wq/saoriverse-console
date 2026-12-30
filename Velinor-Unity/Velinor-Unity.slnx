@@ -6,7 +6,9 @@
   <Project Path="spine-unity-examples.csproj" />
   <Project Path="Assembly-CSharp-Editor.csproj" />
   <Project Path="soupday.cc3_unity_tools.editor.csproj" />
+  <Project Path="TerrainStitcher.csproj" />
   <Project Path="spine-unity-examples-editor.csproj" />
+  <Project Path="TerrainStitcherEditor.csproj" />
   <Project Path="UnityTechnologies.ParticlePack.Editor.csproj" />
   <Project Path="Unity.StarterAssets.Editor.csproj" />
   <Project Path="Unity.StarterAssets.csproj" />

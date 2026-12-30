@@ -27,8 +27,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 310094136240479001}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.57357645, y: 0, z: 0, w: 0.81915206}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalRotation: {x: -0.6156615, y: 0, z: 0, w: 0.7880108}
+  m_LocalPosition: {x: 0, y: 0.2, z: 0}
   m_LocalScale: {x: 1.5151515, y: 1.5151516, z: 1.5151516}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -44,17 +44,17 @@ Light:
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Intensity: 10
-  m_Range: 15
-  m_SpotAngle: 70
-  m_InnerSpotAngle: 10
+  m_Color: {r: 0.5173369, g: 1, b: 0.337, a: 1}
+  m_Intensity: 12
+  m_Range: 8.5
+  m_SpotAngle: 45
+  m_InnerSpotAngle: 24
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 2
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 1
+    m_Strength: 0.31
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
@@ -83,7 +83,7 @@ Light:
   m_CullingMask:
     serializedVersion: 2
     m_Bits: 4294967295
-  m_RenderingLayerMask: 1
+  m_RenderingLayerMask: 3
   m_Lightmapping: 4
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
@@ -113,8 +113,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SpectrumCycleLight
   cycleSpeed: 0.5
   spectrumAmount: 0.2
-  baseIntensity: 5
-  pulseAmount: 0.1
+  baseIntensity: 2
+  pulseAmount: 0.2
   pulseSpeed: 1
 --- !u!114 &1614375159285359851
 MonoBehaviour:
@@ -136,7 +136,7 @@ MonoBehaviour:
   m_SoftShadowQuality: 0
   m_RenderingLayersMask:
     serializedVersion: 0
-    m_Bits: 1
+    m_Bits: 3
   m_ShadowRenderingLayersMask:
     serializedVersion: 0
     m_Bits: 1
@@ -154,6 +154,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5518551680953222952}
+  - component: {fileID: 6316023591398950172}
+  - component: {fileID: 8465867868923977357}
   m_Layer: 0
   m_Name: Triglyph_Projector
   m_TagString: Untagged
@@ -171,7 +173,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0.06705755, y: 0, z: 0, w: 0.99774915}
   m_LocalPosition: {x: 3.28, y: -0.3, z: 1}
-  m_LocalScale: {x: 0.66, y: 0.66, z: 0.66}
+  m_LocalScale: {x: 0.9, y: 0.9, z: 0.9}
   m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 1418587618050019190}
@@ -183,6 +185,53 @@ Transform:
   - {fileID: 5488843518694300008}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 7.69, y: 0, z: 0}
+--- !u!65 &6316023591398950172
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1956256188440537563}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.6, y: 0.5, z: 1.6}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &8465867868923977357
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1956256188440537563}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc5d82307e3440e4985aabc44ad2f1a5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectorEffectController
+  projectorSpotLight: {fileID: 6304723436877183530}
+  projectorGlowLight: {fileID: 3347099241586990153}
+  beamRenderer: {fileID: 267466669720837567}
+  ringRenderers:
+  - {fileID: 1418587618050019189}
+  - {fileID: 7252015968222630308}
+  dustParticles: {fileID: 3908773189122551631}
+  cycleSpeed: 0.2
+  spectrumAmount: 0.78
+  spectrumSaturation: 0.85
+  spotLightIntensity: 12
+  glowLightIntensity: 15
+  baseSpotAngle: 45
+  baseSpotRange: 8.5
 --- !u!1 &3003711290500035605
 GameObject:
   m_ObjectHideFlags: 0
@@ -406,7 +455,7 @@ ParticleSystem:
       serializedVersion: 2
       minMaxState: 0
       minColor: {r: 1, g: 1, b: 1, a: 1}
-      maxColor: {r: 1, g: 0.5597625, b: 0.337, a: 0.6}
+      maxColor: {r: 0.5173369, g: 1, b: 0.337, a: 0.6}
       maxGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}
@@ -5062,8 +5111,8 @@ Light:
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 2
-  m_Color: {r: 1, g: 0.95438004, b: 0.337, a: 1}
-  m_Intensity: 24
+  m_Color: {r: 0.5173369, g: 1, b: 0.337, a: 1}
+  m_Intensity: 15
   m_Range: 6
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -5173,7 +5222,7 @@ Transform:
   m_GameObject: {fileID: 5146776866700106436}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0.15, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -5186,7 +5235,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5146776866700106436}
-  m_Mesh: {fileID: 0}
+  m_Mesh: {fileID: 4300000, guid: ea5f411dcf1a91c40abe4ef2bd320cf0, type: 2}
 --- !u!23 &267466669720837567
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -5212,7 +5261,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 0}
+  - {fileID: 2100000, guid: 5c2e42dfbfa137147a50a96b231ccdd0, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -5249,7 +5298,7 @@ GameObject:
   - component: {fileID: 1796131179361421414}
   - component: {fileID: 5435626454283200758}
   m_Layer: 5
-  m_Name: Canvas
+  m_Name: 'TriglyphProjectionDisplay '
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5262,7 +5311,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8211642303978434696}
-  m_LocalRotation: {x: -0.06705755, y: -0, z: -0, w: 0.99774915}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: -0.23283502}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -5272,7 +5321,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 1.08, y: 1.7243514}
+  m_AnchoredPosition: {x: 1.08, y: 2.07}
   m_SizeDelta: {x: 192, y: 108}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!223 &160805129103068054
@@ -5330,9 +5379,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TriglyphMonsterProjector
   projectionDisplay: {fileID: 1093794646789198530}
   stageTexture: {fileID: 2800000, guid: 1088943c00df51944a3549a55201d064, type: 3}
-  floatingAmount: 0.1
-  floatingSpeed: 1
-  projectorController: {fileID: 0}
+  floatingAmount: 0.118
+  floatingSpeed: 2
+  projectorController: {fileID: 8465867868923977357}
   tintWithProjectorColor: 1
 --- !u!1 &8270482652704492129
 GameObject:
@@ -5369,7 +5418,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -1.04, y: 0}
-  m_SizeDelta: {x: 5, y: 5}
+  m_SizeDelta: {x: 5.03, y: 6}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &868319983059701710
 CanvasRenderer:
@@ -5474,11 +5523,20 @@ PrefabInstance:
       propertyPath: m_ConstrainProportionsScale
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8236831419394932606, guid: 36103edf702e0954eadf72ba04469e7c, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: b6b0cb5fcf347f5439d472c7cbdde9c5, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 36103edf702e0954eadf72ba04469e7c, type: 3}
+--- !u!23 &7252015968222630308 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 8236831419394932606, guid: 36103edf702e0954eadf72ba04469e7c, type: 3}
+  m_PrefabInstance: {fileID: 1651497872414306010}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &7252015968222630311 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8236831419394932605, guid: 36103edf702e0954eadf72ba04469e7c, type: 3}
@@ -5552,11 +5610,20 @@ PrefabInstance:
       propertyPath: m_ConstrainProportionsScale
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8236831419394932606, guid: 36103edf702e0954eadf72ba04469e7c, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: b6b0cb5fcf347f5439d472c7cbdde9c5, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 36103edf702e0954eadf72ba04469e7c, type: 3}
+--- !u!23 &1418587618050019189 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 8236831419394932606, guid: 36103edf702e0954eadf72ba04469e7c, type: 3}
+  m_PrefabInstance: {fileID: 7052865050157789195}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &1418587618050019190 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8236831419394932605, guid: 36103edf702e0954eadf72ba04469e7c, type: 3}
